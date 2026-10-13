@@ -1,0 +1,130 @@
+# ============================================================================
+# VANCOTT — Apache hardening for shared hosting (Hostinger / GoDaddy)
+# Next.js next.config headers() do NOT run on Apache static hosting, so the
+# same security layer is enforced here. Safe to ship in /public — it is copied
+# into the deploy output. Requires mod_headers, mod_rewrite, mod_deflate.
+# ============================================================================
+
+# ---- Force HTTPS + canonical host ------------------------------------------
+# The site declares https://vancott.org (NO www) in every canonical, every
+# sitemap <loc> and every schema @id (origin set once in lib/site.ts). The
+# rules below use %{HTTP_HOST}, so they are domain-agnostic. This block MUST agree with that or
+# Google gets contradictory signals (crawl www, page says non-www) and the
+# duplicate-host split costs indexing. Previously this forced www, which
+# contradicted the whole site. It now strips www and upgrades to HTTPS in a
+# single redirect rather than chaining two.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # strip www -> non-www (and force https at the same time)
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+
+  # plain http -> https
+  RewriteCond %{HTTPS} off
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# ---- Security headers ------------------------------------------------------
+<IfModule mod_headers.c>
+  # Google Analytics (GA4) hosts are whitelisted in three directives:
+  #   script-src  -> loads https://www.googletagmanager.com/gtag/js
+  #   img-src     -> GA's measurement pixel on google-analytics.com
+  #   connect-src -> the beacon that sends events to GA/Analytics
+  # Without all three, the strict 'self' policy silently blocks GA and no data
+  # is collected. Only Google's analytics endpoints are added — nothing else.
+  #
+  # EVENTS GOING MISSING (fixed here). GA4 does not send every hit to
+  # google-analytics.com. For signed-in Google users it posts to
+  # analytics.google.com (the BARE host, which "*.analytics.google.com" does
+  # not cover), and it uses stats.g.doubleclick.net and google.com /
+  # google.com.pk for its audience pings. The old policy allowed none of
+  # those, so for those visitors the browser dropped the hit without any
+  # visible error: page views and lead clicks alike. This is Google's own
+  # published list for GA4 with Google signals.
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://*.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.googletagmanager.com https://*.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.g.doubleclick.net https://www.google.com https://*.google.com https://*.google.com.pk; font-src 'self' data:; connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.googletagmanager.com https://*.googletagmanager.com https://*.g.doubleclick.net https://www.google.com https://*.google.com https://*.google.com.pk https://pagead2.googlesyndication.com; media-src 'self'; worker-src 'self' blob:; frame-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; manifest-src 'self'; upgrade-insecure-requests"
+  Header always set X-Frame-Options "DENY"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  Header always set Cross-Origin-Resource-Policy "same-origin"
+  Header always set X-Permitted-Cross-Domain-Policies "none"
+  # strip server fingerprinting
+  Header always unset X-Powered-By
+  Header unset X-Powered-By
+</IfModule>
+
+# ---- Do not index secrets / dotfiles / source --------------------------------
+<FilesMatch "(^\.|\.(env|map|log|json|lock|md|mjs|ts|tsx)$)">
+  Require all denied
+</FilesMatch>
+# allow the two config files that MUST stay public
+<Files "site.webmanifest"><Require all granted></Files>
+<Files "manifest.webmanifest"><Require all granted></Files>
+
+# ---- Disable directory browsing --------------------------------------------
+Options -Indexes
+ServerSignature Off
+
+# ---- Modern image formats (AVIF / WebP) ------------------------------------
+# Content negotiation: if the browser advertises AVIF (or WebP) support in its
+# Accept header AND a same-named .avif/.webp sits next to the .jpg/.png, serve
+# that instead. AVIF averages ~65% smaller than the compressed JPEG here.
+#
+# Done at the server so NO markup changes are needed — <img src="x.jpg"> keeps
+# working everywhere, and browsers without support transparently get the JPEG.
+# Vary: Accept is required so proxies/CDNs cache the variants separately.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # AVIF first (best compression)
+  RewriteCond %{HTTP_ACCEPT} image/avif
+  RewriteCond %{REQUEST_FILENAME} (.+)\.(jpe?g|png)$
+  RewriteCond %1\.avif -f
+  RewriteRule (.+)\.(jpe?g|png)$ $1.avif [T=image/avif,E=MODERN_IMG:1,L]
+
+  # WebP fallback
+  RewriteCond %{HTTP_ACCEPT} image/webp
+  RewriteCond %{REQUEST_FILENAME} (.+)\.(jpe?g|png)$
+  RewriteCond %1\.webp -f
+  RewriteRule (.+)\.(jpe?g|png)$ $1.webp [T=image/webp,E=MODERN_IMG:1,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  # caches must key on Accept, or one visitor's AVIF is served to a browser
+  # that cannot decode it
+  <FilesMatch "\.(jpe?g|png)$">
+    Header append Vary Accept
+  </FilesMatch>
+  # Content-Type is already set by the [T=] flag on the rewrites above,
+  # so no extra Header directive is needed here.
+</IfModule>
+
+<IfModule mod_mime.c>
+  AddType image/avif .avif
+  AddType image/webp .webp
+</IfModule>
+
+# ---- Compression -----------------------------------------------------------
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml \
+    application/javascript application/json image/svg+xml \
+    text/javascript application/x-javascript application/xml \
+    application/rss+xml application/xhtml+xml
+</IfModule>
+
+# ---- Long-cache immutable assets, no-cache HTML ----------------------------
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType video/mp4 "access plus 1 year"
+  ExpiresByType image/avif "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType text/html "access plus 0 seconds"
+</IfModule>
