@@ -67,7 +67,7 @@ export default function Reveal({
           }
         }
       },
-      { threshold: 0.15, rootMargin: "0px 0px -8% 0px" }
+      { threshold: 0, rootMargin: "0px 0px -28% 0px" }   // fires as it reaches the bottom 28% of the screen, not the bottom edge
     );
     io.observe(el);
     return () => io.disconnect();

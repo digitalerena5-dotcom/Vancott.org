@@ -5,7 +5,7 @@ import Image from "next/image";
 import { Instagram } from "lucide-react";
 import { ClipPathLinks } from "@/components/ui/clip-path-links";
 import QuoteForm from "@/components/QuoteForm";
-import { CONTACTS } from "@/lib/contact";
+import { CONTACTS, CEO_LINE } from "@/lib/contact";
 import { tier1Cities } from "@/lib/cities";
 
 export default function Contact() {
@@ -63,15 +63,19 @@ export default function Contact() {
               reach that person are quiet text links below. A hairline frames
               the pair and another divides it. One typeface throughout.
 
-              Equal weight, Director first (lib/contact.ts). */}
+              The main number carries no designation (client direction, Dec
+              2026); its label line is kept empty so the two numbers still
+              sit level. This is the ONLY place the CEO's line appears. */}
           <div className="ct-sign">
-            {CONTACTS.map((c) => (
+            {[...CONTACTS, CEO_LINE].map((c) => (
               <div className="ct-sign__col" key={c.wa}>
-                <p className="ct-sign__role">{c.role}</p>
+                <p className="ct-sign__role" aria-hidden={c !== CEO_LINE || undefined}>
+                  {c === CEO_LINE ? c.role : " "}
+                </p>
                 <a
                   href={c.tel}
                   className="ct-sign__num"
-                  aria-label={`Call the ${c.role} on ${c.display}`}
+                  aria-label={c === CEO_LINE ? `Call the CEO on ${c.display}` : `Call ${c.display}`}
                   data-hover
                 >
                   {c.display}

@@ -1,7 +1,7 @@
 // FAQ, the general SMD / LED knowledge page.
 //
 // WHY THIS EXISTS SEPARATELY: /warranty-support answers "what happens after I
-// buy" and /led-screen-rental answers "what if I only need it for one night".
+// buy".
 // Neither captures the INFORMATIONAL layer, "what does SMD stand for", "SMD vs
 // COB", "what is nits", which the Semrush pull showed has real volume in
 // Pakistan ("smd screen stands for" 110/mo, "what is smd screen" 40/mo) at
@@ -24,12 +24,6 @@ export const metadata: Metadata = {
   title: "SMD & LED Screen FAQ Pakistan | Common Questions",
   description:
     "What SMD stands for, SMD vs COB, pixel pitch, nits, lifespan, load shedding and monsoon, the questions people actually ask about LED screens in Pakistan.",
-  keywords: [
-    "what is SMD screen", "SMD screen stands for", "SMD vs COB LED",
-    "what is pixel pitch", "LED screen nits", "SMD LED display meaning",
-    "LED screen lifespan", "SMD screen Pakistan FAQ", "LED wall questions",
-    "difference between LED and LCD video wall",
-  ],
   alternates: { canonical: URL },
   openGraph: {
     title: "SMD & LED Screen FAQ Pakistan | Common Questions",
@@ -147,9 +141,6 @@ export default function FaqPage() {
           </Link>
           <Link href="/warranty-support/" className="rounded-md border border-white/25 px-6 py-3 text-sm tracking-wide text-white transition-colors hover:border-white/60">
             Warranty &amp; support
-          </Link>
-          <Link href="/led-screen-rental/" className="rounded-md border border-white/25 px-6 py-3 text-sm tracking-wide text-white transition-colors hover:border-white/60">
-            Rent for an event
           </Link>
         </div>
       </section>

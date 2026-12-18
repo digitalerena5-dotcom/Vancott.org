@@ -4,8 +4,7 @@
 // (client direction: the visuals must not be interrupted).
 //
 //   closed:  [>]
-//   open:    [<]  Director 0320-4119900
-//                 CEO      0321-9458888
+//   open:    [<]  Call     0320-4119900
 //                 Chat     WhatsApp
 //
 // The lines are wiped open to the right of the tab and fade in one after the
@@ -89,7 +88,7 @@ export default function ContactDock() {
         <ChevronRight size={14} strokeWidth={1.5} aria-hidden />
       </button>
 
-      {/* both lines, identical, Director first (lib/contact.ts), then WhatsApp */}
+      {/* the enquiry line (lib/contact.ts), then WhatsApp */}
       <div id="dock-lines" className="dock__panel" aria-hidden={!open}>
         {CONTACTS.map((c, i) => (
           <a
@@ -101,7 +100,7 @@ export default function ContactDock() {
             data-hover
           >
             <Phone size={14} strokeWidth={1.5} aria-hidden />
-            <span className="dock__role">{c.role}</span>
+            <span className="dock__role">Call</span>
             <span>{c.display}</span>
           </a>
         ))}

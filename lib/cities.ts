@@ -178,13 +178,18 @@ export const evidencedCityNames = [
   "Sialkot",
 ] as const;
 
-// INDEXING: the per-city templates are near-identical apart from the name, and
-// Google treats a set of city-swapped pages as scaled/doorway content. Only
-// cities with evidenced work are indexed; the rest stay live for visitors and
-// internal links but are noindex (and left out of the sitemap) until they have
-// real local content of their own.
+// INDEXING of the /smd-screen-installation/<city>/ pages. Separate from the
+// evidence list on purpose: indexing a page is a search decision, a delivery
+// claim is a content decision, and the two must not move together.
+// Gujranwala and Faisalabad added by the client (Oct 2026). The other
+// installation cities are still noindex and out of the sitemap.
+export const indexedCityNames = [
+  ...evidencedCityNames,
+  "Gujranwala",
+  "Faisalabad",
+] as const;
 export const isIndexedCity = (name: string) =>
-  (evidencedCityNames as readonly string[]).includes(name);
+  (indexedCityNames as readonly string[]).includes(name);
 export const cityRobots = (name: string) =>
   isIndexedCity(name) ? undefined : { index: false, follow: true };
 

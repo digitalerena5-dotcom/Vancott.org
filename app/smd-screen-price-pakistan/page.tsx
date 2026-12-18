@@ -5,17 +5,20 @@
 // to answer it. Price intent was being sent to the installation pages, where
 // it is one section among many.
 //
-// STANDING RULE (client direction): NO PRICES. This page answers the question
-// the honest way, with what actually decides the number and how a quotation
-// is built, and ends in a quote request. It publishes no rate, no range and
-// no "starting from". The copy is the same cost-factor and pricing-model data
-// the installation pages use (lib/install.ts), so nothing here can drift from
-// what those pages say.
+// PRICES (client direction, Dec 2026, superseding the old no-prices rule):
+// the page now publishes VANCOTT's STARTING prices per square foot for every
+// SMD pitch, from lib/pricing.ts, as a table, a direct answer at the top (what
+// AI overviews and featured snippets lift), FAQ answers and Offer structured
+// data. Semrush: every competitor ranking for this query hides its prices or
+// gives one flat "from" figure, so a full, dated table is the edge. The cost
+// factors and pricing model (lib/install.ts) still explain how a site quote
+// is built on top of the starting price.
 //
 // CONTENT GUARDRAIL: no invented figures, no client claims, no "we build".
 import type { Metadata } from "next";
 import Link from "next/link";
 import { COST_FACTORS, PRICING_MODEL } from "@/lib/install";
+import { PRICES, PRICES_AS_OF, PRICES_DATE, PRICE_ANSWER, FROM_OUTDOOR, FROM_INDOOR, pkr, offerFor } from "@/lib/pricing";
 import KineticHeading from "@/components/ui/kinetic-heading";
 import LedField from "@/components/ui/led-field";
 import { SpecList, CtaBand } from "@/components/sections/CinematicBlocks";
@@ -27,18 +30,13 @@ import { SITE, OG_IMAGE } from "@/lib/site";
 import { WA_PRIMARY, PHONES_SENTENCE } from "@/lib/contact";
 
 const URL = `${SITE}/smd-screen-price-pakistan/`;
-const TITLE = "SMD Screen Price in Pakistan | What Decides the Cost";
+const TITLE = `SMD Screen Price in Pakistan 2026 | From PKR ${(FROM_OUTDOOR / 1000).toFixed(0)},000/sq ft`;
 const DESC =
-  "What an SMD LED screen costs in Pakistan and why quotes differ: pixel pitch, size, indoor or outdoor, structure and power. Get a quote against your site.";
+  `SMD screen price list for Pakistan, ${PRICES_AS_OF}: outdoor from ${pkr(FROM_OUTDOOR)} and indoor from ${pkr(FROM_INDOOR)} per sq ft, every pitch from P10 to P1.2.`;
 
 export const metadata: Metadata = {
   title: TITLE,
   description: DESC,
-  keywords: [
-    "SMD screen price in Pakistan", "LED screen price in Pakistan", "SMD screen price per square foot",
-    "SMD screen cost Pakistan", "outdoor SMD screen price", "indoor SMD screen price",
-    "P3 SMD screen price", "P4 SMD screen price", "video wall price Pakistan", "LED screen rate Pakistan",
-  ],
   alternates: { canonical: URL },
   openGraph: { title: TITLE, description: DESC, url: URL, type: "website", locale: "en_PK", images: [OG_IMAGE] },
   twitter: { card: "summary_large_image", title: TITLE, description: DESC, images: [OG_IMAGE.url] },
@@ -47,7 +45,15 @@ export const metadata: Metadata = {
 const FAQ = [
   {
     q: "What is the price of an SMD screen in Pakistan?",
-    a: `There is no single price, and a figure quoted before the site is known is a guess. The cost is set by pixel pitch, total area, indoor or outdoor construction, the structure that carries the screen and the power protection around it. Send the wall size and the viewing distance on ${PHONES_SENTENCE} and we quote against your actual site.`,
+    a: `${PRICE_ANSWER} Send the wall size and the viewing distance on ${PHONES_SENTENCE} for a figure for your site.`,
+  },
+  {
+    q: "What is the price of an outdoor SMD screen per square foot?",
+    a: `From ${PRICES.filter((p) => p.kind === "Outdoor SMD").map((p) => `${pkr(p.pkrPerSqFt)} for ${p.pitch}`).join(", ")} per square foot (VANCOTT starting prices, ${PRICES_AS_OF}).`,
+  },
+  {
+    q: "What is the price of an indoor SMD screen per square foot?",
+    a: `From ${PRICES.filter((p) => p.kind === "Indoor SMD").map((p) => `${pkr(p.pkrPerSqFt)} for ${p.pitch}`).join(", ")} per square foot (VANCOTT starting prices, ${PRICES_AS_OF}).`,
   },
   {
     q: "Why do two quotes for the same size of screen differ so much?",
@@ -85,6 +91,19 @@ export default function PricePage() {
         inLanguage: "en-PK",
       },
       {
+        "@type": "OfferCatalog",
+        "@id": `${URL}#prices`,
+        name: `VANCOTT SMD screen starting prices, ${PRICES_AS_OF}`,
+        itemListElement: PRICES.map((p) => ({
+          "@type": "Product",
+          name: `${p.name} LED screen`,
+          category: p.kind,
+          description: `${p.name}: ${p.use}. Starting price per square foot.`,
+          brand: { "@type": "Brand", name: "VANCOTT" },
+          offers: offerFor(p, `${URL}#price-list`, `${SITE}/#localbusiness`),
+        })),
+      },
+      {
         "@type": "FAQPage",
         mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
       },
@@ -110,12 +129,8 @@ export default function PricePage() {
         </nav>
         <KineticHeading as="h1" className="rc-h1 h-display" text="SMD screen price" accent="in Pakistan" />
         <Reveal delay={280}>
-          <p className="rc-lede">
-            There is no honest flat rate for an SMD screen in Pakistan. The same
-            size of wall can differ several times over in price, and the reasons
-            are specific and checkable. This page sets them out, then gives you a
-            figure for your own site rather than a number built to win a phone call.
-          </p>
+          {/* the direct answer first: what AI overviews and snippets lift */}
+          <p className="rc-lede">{PRICE_ANSWER}</p>
           <div className="cb-cta__row rc-hero__cta">
             <PhonePair />
             <a className="cb-btn cb-btn--solid" href={WA_PRIMARY} target="_blank" rel="noopener">
@@ -125,7 +140,46 @@ export default function PricePage() {
         </Reveal>
       </section>
 
-      {/* the cost factors: the actual answer to the query */}
+      {/* THE PRICE LIST: starting price per square foot, every pitch */}
+      <section className="px-list" id="price-list" aria-label="SMD screen price list">
+        <LedField variant="cell" count={14} seed={53} />
+        <KineticHeading as="h2" className="cb-h2" text="SMD screen price list" accent={PRICES_AS_OF} />
+        <Reveal delay={150}>
+          <p className="rc-lede px-list__lede">
+            Starting price per square foot for the screen. The figure for your wall follows a site survey: size,
+            structure, power protection and installation are quoted against your site.
+          </p>
+        </Reveal>
+        {(["Outdoor SMD", "Indoor SMD"] as const).map((kind) => (
+          <Reveal key={kind} delay={200}>
+            <table className="px-table">
+              <caption>{kind} screens</caption>
+              <thead>
+                <tr><th scope="col">Pitch</th><th scope="col">Best for</th><th scope="col">From, per sq ft</th></tr>
+              </thead>
+              <tbody>
+                {PRICES.filter((p) => p.kind === kind).map((p) => (
+                  <tr key={p.name}>
+                    <th scope="row"><Link href="/process/">{p.pitch}</Link></th>
+                    <td>{p.use}</td>
+                    <td className="px-table__price">{pkr(p.pkrPerSqFt)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Reveal>
+        ))}
+        <Reveal delay={250}>
+          <p className="px-list__note">
+            Flexible SMD and <Link href="/cob-led-display-pakistan/">COB fine-pitch</Link> walls are priced on request.
+            Not sure which pitch you need? <Link href="/process/">Read the pixel pitch guide</Link> or{" "}
+            <Link href="/what-is-smd-screen/">what an SMD screen is</Link>. Prices as of{" "}
+            <time dateTime={PRICES_DATE}>{PRICES_AS_OF}</time>.
+          </p>
+        </Reveal>
+      </section>
+
+      {/* the cost factors: what moves the price above the starting figure */}
       <section className="ins-cost">
         <LedField variant="cell" count={14} seed={47} />
         <KineticHeading as="h2" className="cb-h2" text="What decides" accent="the number" />

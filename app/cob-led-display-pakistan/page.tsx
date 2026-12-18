@@ -31,20 +31,15 @@ import { SITE } from "@/lib/site";
 import { WA_PRIMARY, PHONES_SENTENCE } from "@/lib/contact";
 
 const URL = `${SITE}/cob-led-display-pakistan/`;
-const TITLE = "COB LED Display in Pakistan | P0.9 to P1.5 Fine Pitch";
+const TITLE = "COB LED Display in Pakistan | COB LED Screen P0.9-P1.5";
 const DESC =
-  "COB fine-pitch LED displays in Pakistan, P0.9 to P1.5. Sealed, anti-glare, seamless video walls for boardrooms, studios and lobbies. Supply and install.";
+  "COB LED screens and COB video walls in Pakistan, P0.9 to P1.5 fine pitch. Sealed, anti-glare and seamless, for boardrooms, studios and lobbies.";
 const OG = { url: "/bg/cob-wall.jpg", width: 2560, height: 1403, alt: "VANCOTT COB fine-pitch indoor LED wall" };
 const PUBLISHED = "2026-10-12";
 
 export const metadata: Metadata = {
   title: TITLE,
   description: DESC,
-  keywords: [
-    "COB LED display Pakistan", "COB LED screen", "COB video wall Pakistan", "COB fine pitch LED",
-    "chip on board LED display", "P0.9 LED display", "P1.2 LED video wall", "P1.5 indoor LED screen",
-    "COB vs SMD", "fine pitch LED wall Lahore", "boardroom LED video wall", "studio LED wall Pakistan",
-  ],
   alternates: { canonical: URL },
   openGraph: { title: TITLE, description: DESC, url: URL, type: "website", locale: "en_PK", images: [OG] },
   twitter: { card: "summary_large_image", title: TITLE, description: DESC, images: [OG.url] },

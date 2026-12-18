@@ -31,7 +31,10 @@ export default function SiteChrome() {
       {/* pauses every looping animation while it is off screen */}
       <AnimGate />
       {/* the one dot matrix for the whole site (see .fx-dots in globals.css) */}
-      <div className="fx-dots" aria-hidden />
+      <div className="fx-dots" aria-hidden>
+        {/* third scatter of lit pixels; the other two are ::before / ::after */}
+        <span className="fx-dots__c" />
+      </div>
       <div className="fx-grain" aria-hidden />
     </>
   );

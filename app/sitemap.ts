@@ -1,7 +1,6 @@
 import type { MetadataRoute } from "next";
 import { cities as allCities, isIndexedCity } from "@/lib/cities";
 import { sectors } from "@/lib/sectors";
-import { rentalCities } from "@/lib/rental";
 import { SITE as BASE } from "@/lib/site";
 
 
@@ -12,21 +11,26 @@ import { SITE as BASE } from "@/lib/site";
 // URLs and split their ranking signals.
 const url = (path = "") => `${BASE}/${path ? `${path}/` : ""}`;
 
-// noindex cities stay out of the sitemap (see isIndexedCity in lib/cities)
+// installation city pages: noindex cities stay out (see isIndexedCity in lib/cities)
 const cities = allCities.filter((c) => isIndexedCity(c.name));
 
+// REAL last-changed date, not the build time. A sitemap that says "changed
+// today" on every build teaches Google to ignore its dates. Update this when
+// page content actually changes.
+const CONTENT_UPDATED = "2026-12-15";
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
+  const now = new Date(CONTENT_UPDATED);
   return [
     { url: url(), lastModified: now, changeFrequency: "weekly", priority: 1 },
     { url: url("process"), lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: url("warranty-support"), lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: url("buying-guide"), lastModified: now, changeFrequency: "monthly", priority: 0.9 },
-    { url: url("led-screen-rental"), lastModified: now, changeFrequency: "monthly", priority: 0.9 },
     // installation — the commercial, highest-value intent
     { url: url("smd-screen-installation"), lastModified: now, changeFrequency: "monthly", priority: 1.0 },
     { url: url("faq"), lastModified: now, changeFrequency: "monthly", priority: 0.8 },
-    { url: url("digital-standee-rental-lahore"), lastModified: now, changeFrequency: "monthly", priority: 0.9 },
+    // the "what is an SMD screen" guide: the biggest informational query set
+    { url: url("what-is-smd-screen"), lastModified: now, changeFrequency: "monthly", priority: 0.9 },
     // the flagship product's own page
     { url: url("cob-led-display-pakistan"), lastModified: now, changeFrequency: "monthly", priority: 0.9 },
     // price intent: the highest-volume commercial query in this market
@@ -34,13 +38,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // NOTE: /led-screens/<city>/ is deliberately absent. Those pages are
     // noindex (see the comment in app/led-screens/[city]/page.tsx): they
     // duplicate the installation pages' intent and stay as internal hubs only.
-    // rental city pages: the four rental markets only (lib/rental.ts)
-    ...rentalCities.map(({ city: c }) => ({
-      url: url(`led-screen-rental/${c.slug}`),
-      lastModified: now,
-      changeFrequency: "monthly" as const,
-      priority: 0.9,
-    })),
     // programmatic installation city pages — the revenue intent
     ...cities.map((c) => ({
       url: url(`smd-screen-installation/${c.slug}`),
@@ -57,3 +54,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
   ];
 }
+
+// static export (Next.js 16 requires this to be explicit)
+export const dynamic = "force-static";

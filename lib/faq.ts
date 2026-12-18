@@ -112,11 +112,6 @@ export const PAKISTAN_FAQ: QA[] = [
       .map((c) => c.name)
       .join(", ")}, and we travel elsewhere for installation and service.`,
   },
-  {
-    q: "Can I rent a screen instead of buying one?",
-    a: "Yes. We rent screens for concerts, weddings, conferences, sport and exhibitions, delivered and rigged with an on-site operator and spares on the truck. If a screen is needed for a single event, renting is almost always the correct answer.",
-    home: true,
-  },
 ];
 
 export const ALL_FAQ: QA[] = [...GENERAL_FAQ, ...PAKISTAN_FAQ];

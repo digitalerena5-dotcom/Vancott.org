@@ -6,23 +6,26 @@
 # ============================================================================
 
 # ---- Force HTTPS + canonical host ------------------------------------------
-# The site declares https://vancott.org (NO www) in every canonical, every
-# sitemap <loc> and every schema @id (origin set once in lib/site.ts). The
-# rules below use %{HTTP_HOST}, so they are domain-agnostic. This block MUST agree with that or
-# Google gets contradictory signals (crawl www, page says non-www) and the
-# duplicate-host split costs indexing. Previously this forced www, which
-# contradicted the whole site. It now strips www and upgrades to HTTPS in a
-# single redirect rather than chaining two.
+# The site declares https://www.vancott.org (WITH www) in every canonical, every
+# sitemap <loc> and every schema @id (origin set once in lib/site.ts), matching
+# the live host, which serves www. This block MUST agree with that, or Google
+# gets contradictory signals and the duplicate-host split costs indexing.
+# bare domain -> www and https in a single redirect.
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
-  # strip www -> non-www (and force https at the same time)
-  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
-  RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+  # bare domain -> www (and force https at the same time)
+  RewriteCond %{HTTP_HOST} !^www\. [NC]
+  RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1) [NC]
+  RewriteRule ^ https://www.%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
   # plain http -> https
   RewriteCond %{HTTPS} off
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # rental + standee pages removed Dec 2026: send their old addresses to the
+  # installation page (same rule as next.config.mjs redirects())
+  RewriteRule ^(led-screen-rental|digital-standee-rental-lahore)(/.*)?$ /smd-screen-installation/ [L,R=301]
 </IfModule>
 
 # ---- Security headers ------------------------------------------------------
@@ -42,7 +45,7 @@
   # those, so for those visitors the browser dropped the hit without any
   # visible error: page views and lead clicks alike. This is Google's own
   # published list for GA4 with Google signals.
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://*.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.googletagmanager.com https://*.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.g.doubleclick.net https://www.google.com https://*.google.com https://*.google.com.pk; font-src 'self' data:; connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.googletagmanager.com https://*.googletagmanager.com https://*.g.doubleclick.net https://www.google.com https://*.google.com https://*.google.com.pk https://pagead2.googlesyndication.com; media-src 'self'; worker-src 'self' blob:; frame-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; manifest-src 'self'; upgrade-insecure-requests"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://*.googletagmanager.com https://www.clarity.ms https://*.clarity.ms; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.googletagmanager.com https://*.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.g.doubleclick.net https://www.google.com https://*.google.com https://*.google.com.pk https://*.clarity.ms https://c.bing.com; font-src 'self' data:; connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.googletagmanager.com https://*.googletagmanager.com https://*.g.doubleclick.net https://www.google.com https://*.google.com https://*.google.com.pk https://pagead2.googlesyndication.com https://*.clarity.ms https://c.bing.com https://www.googleadservices.com; media-src 'self'; worker-src 'self' blob:; frame-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; manifest-src 'self'; upgrade-insecure-requests"
   Header always set X-Frame-Options "DENY"
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"

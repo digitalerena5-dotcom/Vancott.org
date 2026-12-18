@@ -11,6 +11,7 @@ const AI_CRAWLERS = [
   "ChatGPT-User", // OpenAI, live browsing on user request
   "ClaudeBot", // Anthropic. Claude
   "Claude-User",
+  "Claude-SearchBot",
   "anthropic-ai",
   "PerplexityBot", // Perplexity
   "Perplexity-User",
@@ -26,10 +27,16 @@ const AI_CRAWLERS = [
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
-      { userAgent: "*", allow: "/" },
-      ...AI_CRAWLERS.map((ua) => ({ userAgent: ua, allow: "/" })),
+      // /api/ is the lead-logging endpoint: nothing there for a search result
+      { userAgent: "*", allow: "/", disallow: "/api/" },
+      // classic search engines, named explicitly as well
+      { userAgent: ["Googlebot", "Bingbot"], allow: "/", disallow: "/api/" },
+      ...AI_CRAWLERS.map((ua) => ({ userAgent: ua, allow: "/", disallow: "/api/" })),
     ],
     sitemap: `${BASE}/sitemap.xml`,
     host: BASE,
   };
 }
+
+// static export (Next.js 16 requires this to be explicit)
+export const dynamic = "force-static";

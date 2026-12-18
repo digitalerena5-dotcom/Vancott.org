@@ -51,6 +51,10 @@ export default function ScreenReveal() {
       };
       let scripted = false;
       let stopWatching = () => {};
+      // declared HERE, before the branch below can call scriptedZoom():
+      // declared after it, a phone without the CSS zoom hit it before it
+      // existed and the whole page crashed
+      let stopDirect = () => {};
       if (cssZoomSupported && cssZoomIsRight(0.03)) {
         const watch = () => {
           const { t } = idealScale();
@@ -68,7 +72,6 @@ export default function ScreenReveal() {
       // TOUCH FALLBACK: set straight from the scroll position on every frame.
       // No ScrollTrigger and no cached measurements, so there is nothing to
       // go stale on a phone.
-      let stopDirect = () => {};
       function directZoom() {
         const glow = glowRef.current;
         screen.style.borderRadius = "22px";

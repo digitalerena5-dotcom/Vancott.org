@@ -40,7 +40,7 @@ export default function PixelBars({
     />
   );
 
-  const cells: JSX.Element[] = [];
+  const cells: React.JSX.Element[] = [];
   bars.forEach((b, c) => {
     const filled = Math.round((b.value / max) * rows);
     for (let rIdx = 0; rIdx < rows; rIdx++) {

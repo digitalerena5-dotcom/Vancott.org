@@ -30,7 +30,7 @@ type Quad = [number, number, number, number, number, number, number, number];
  *  foreshortened LED matrix rather than a flat grid pasted onto a box. */
 const field = (q: Quad, cols: number, rows: number, cls = "t-draw t-px", r = 1.9, inset = 0.5) => {
   const [x0, y0, x1, y1, x2, y2, x3, y3] = q;
-  const out: JSX.Element[] = [];
+  const out: React.JSX.Element[] = [];
   for (let c = 0; c < cols; c++) {
     for (let rw = 0; rw < rows; rw++) {
       const u = (c + inset) / cols, v = (rw + inset) / rows;
@@ -45,7 +45,7 @@ const field = (q: Quad, cols: number, rows: number, cls = "t-draw t-px", r = 1.9
 /** Module seam lines across a perspective quad, both axes. */
 const seams = (q: Quad, cols: number, rows: number, cls = "t-draw t-sub") => {
   const [x0, y0, x1, y1, x2, y2, x3, y3] = q;
-  const out: JSX.Element[] = [];
+  const out: React.JSX.Element[] = [];
   for (let c = 1; c < cols; c++) {
     const u = c / cols;
     out.push(<line key={`v${c}`} className={cls} x1={x0 + (x1 - x0) * u} y1={y0 + (y1 - y0) * u}

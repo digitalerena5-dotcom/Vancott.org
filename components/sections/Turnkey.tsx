@@ -33,15 +33,6 @@ const SCOPE: Scope[] = [
     d: "Mounting frame and fabrication, engineered for the wall it goes on rather than sized by eye.",
   },
   {
-    // /20 not /18: Tailwind's opacity scale is multiples of 5, so /18 was
-    // silently dropped and this gradient faded to transparent instead of to
-    // brand blue, leaving the feature card flatter than the four beside it.
-    tint: "from-[#A9C6F7]/35 to-[#1E4DFF]/20",
-    feature: true,
-    k: "Rental",
-    d: "Event screens for hire. Delivered, rigged, operated and struck, with spares on the truck.",
-  },
-  {
     tint: "from-[#B0C2F0]/25 to-[#34415D]/10",
     k: "Software",
     d: "In-house scheduling and control software, operational on indoor screens. Content changes are yours to make, not a service call.",
@@ -80,10 +71,8 @@ export default function Turnkey() {
           contract, so there is one number to call when something needs fixing.
         </p>
 
-        {/* 6 columns, not 5: Rental takes two of them so it is physically the
-            largest card in the row. Tint and glow alone were not enough to make
-            it read as the highlighted service. */}
-        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
+        {/* four services, one row on desktop (rental moved out, Dec 2026) */}
+        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {SCOPE.map((sc) => (
             <div
               key={sc.k}
@@ -120,62 +109,6 @@ export default function Turnkey() {
               </div>
             </div>
           ))}
-        </div>
-
-        {/* RENTAL BAND, rental was a single card in a row of five and read as
-            an afterthought. It is a distinct service with its own buyers
-            (event managers, planners, promoters), so it gets its own moment
-            and its own route to the rental page. */}
-        {/* Stronger border, deeper glow, larger type and a second contact route.
-            Rental is a separate revenue line with its own buyers, so it gets
-            weight closer to a section than to a card. */}
-        <div
-          className="relative mt-16 overflow-hidden rounded-3xl border-2 border-blue-300/45 p-8 backdrop-blur-md md:p-14"
-          style={{
-            background:
-              "linear-gradient(135deg, rgba(30,77,255,0.30), rgba(169,198,247,0.10) 45%, rgba(3,3,10,0.40))",
-            boxShadow:
-              "inset 0 1px 0 rgba(255,255,255,0.30), 0 0 110px rgba(30,77,255,0.28)",
-          }}
-        >
-          {/* lit top edge, same language as the cards above but brighter */}
-          <span
-            aria-hidden
-            className="pointer-events-none absolute inset-x-0 top-0 h-px"
-            style={{ background: "linear-gradient(90deg,transparent,rgba(169,198,247,0.85),transparent)" }}
-          />
-          <div className="relative flex flex-col gap-9 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <p className="hud mb-4 text-blue-200">RENTAL. NOT JUST INSTALLS</p>
-              <h3
-                className="h-display text-white"
-                style={{ fontSize: "clamp(2.1rem,5vw,4rem)", maxWidth: "20ch", lineHeight: 1.0 }}
-              >
-                Screens for one night, run by people who stay
-              </h3>
-              <p className="mt-6 max-w-[62ch] text-lg font-light leading-relaxed text-white">
-                Concerts, weddings, conferences, sport and launches. Delivered,
-                rigged, operated and struck, with an on-site technician and
-                spares on the truck. An event gets one attempt.
-              </p>
-            </div>
-            <div className="flex shrink-0 flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
-              <Link
-                href="/led-screen-rental/"
-                className="inline-flex items-center justify-center rounded-[10px] bg-white px-9 py-4 text-sm font-medium tracking-wide text-[#03030A] transition-all duration-300 hover:shadow-[0_0_44px_rgba(255,255,255,0.45)]"
-              >
-                See rental &rarr;
-              </Link>
-              <a
-                href={WA_PRIMARY}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center rounded-[10px] border border-white/30 px-9 py-4 text-sm font-light tracking-wide text-white transition-all duration-300 hover:border-white/60 hover:bg-white/10"
-              >
-                Book a screen
-              </a>
-            </div>
-          </div>
         </div>
 
         <div className="mt-20">

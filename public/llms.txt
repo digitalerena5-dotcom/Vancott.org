@@ -15,22 +15,39 @@
 - **Coverage:** Nationwide across Pakistan. Service-area business — teams travel to the installation site.
 - **Core cities:** Lahore, Karachi, Islamabad, Hyderabad, Sialkot
 - **CEO:** CH Waseem Manzoor
-- **Enquiries, Director:** 0320-4119900 (+92-320-4119900), phone and WhatsApp
-- **Enquiries, CEO:** 0321-9458888 (+92-321-9458888), phone and WhatsApp
+- **Enquiries:** 0320-4119900 (+92-320-4119900), phone and WhatsApp
 - **Email:** Vancott2@gmail.com
-- **Screen rental markets:** Lahore, Islamabad and Rawalpindi, Multan, Faisalabad
-- **Digital standee rental (Lahore):** GOB P1.8 indoor LED standee, 6 ft x 2 ft display, PKR 15,000 per day per unit
 
 ## Key pages
 
-- SMD screen price in Pakistan (what decides the cost): https://vancott.org/smd-screen-price-pakistan/
-- SMD screen installation: https://vancott.org/smd-screen-installation/
-- COB LED display in Pakistan (P0.9 to P1.5, photo and video of a VANCOTT COB wall, COB against SMD): https://vancott.org/cob-led-display-pakistan/
-- LED screen rental: https://vancott.org/led-screen-rental/
-- Digital standee rental, Lahore: https://vancott.org/digital-standee-rental-lahore/
-- Buying guide (what to check before paying): https://vancott.org/buying-guide/
-- Warranty and support: https://vancott.org/warranty-support/
-- FAQ: https://vancott.org/faq/
+- Home: https://www.vancott.org/
+- SMD screen price list for Pakistan (starting price per sq ft, every pitch): https://www.vancott.org/smd-screen-price-pakistan/
+- SMD screen installation: https://www.vancott.org/smd-screen-installation/
+- COB LED display in Pakistan (P0.9 to P1.5, photo and video of a VANCOTT COB wall, COB against SMD): https://www.vancott.org/cob-led-display-pakistan/
+- What is an SMD screen (SMD meaning, full form, SMD vs LED, SMD vs COB and DIP): https://www.vancott.org/what-is-smd-screen/
+- Pixel pitch guide, P0.9 to P10 and what each is for: https://www.vancott.org/process/
+- Buying guide (what to check before paying): https://www.vancott.org/buying-guide/
+- Warranty and support: https://www.vancott.org/warranty-support/
+- FAQ (21 questions): https://www.vancott.org/faq/
+
+## Installation by city
+
+- Lahore: https://www.vancott.org/smd-screen-installation/lahore/
+- Karachi: https://www.vancott.org/smd-screen-installation/karachi/
+- Islamabad: https://www.vancott.org/smd-screen-installation/islamabad/
+- Hyderabad: https://www.vancott.org/smd-screen-installation/hyderabad/
+- Sialkot: https://www.vancott.org/smd-screen-installation/sialkot/
+- Faisalabad: https://www.vancott.org/smd-screen-installation/faisalabad/
+- Gujranwala: https://www.vancott.org/smd-screen-installation/gujranwala/
+
+## LED displays by sector
+
+- Retail: https://www.vancott.org/led-displays/retail/
+- Corporate: https://www.vancott.org/led-displays/corporate/
+- Hospitality: https://www.vancott.org/led-displays/hospitality/
+- Healthcare: https://www.vancott.org/led-displays/healthcare/
+- Education: https://www.vancott.org/led-displays/education/
+- Outdoor advertising: https://www.vancott.org/led-displays/outdoor-advertising/
 - **Cities served in Pakistan:** Lahore, Karachi, Islamabad, Hyderabad, Sialkot
 - **International:** ships and supplies internationally on request
 
@@ -51,16 +68,13 @@ oil and gas, media and broadcast, manufacturing.
 ## Common questions
 
 **What does an SMD screen cost in Pakistan?**
-Price depends on pixel pitch, total screen size, and whether the install is
-indoor or outdoor. VANCOTT quotes per project after a site assessment.
-Contact 0320-4119900 (Director) or 0321-9458888 (CEO) for a costing.
-
-**How much does it cost to rent a digital standee in Lahore?**
-PKR 15,000 per day, per standee. It is a freestanding GOB P1.8 indoor LED
-screen with a 6 ft x 2 ft display, hired by the day.
-
-**Which cities does VANCOTT rent LED screens in?**
-Lahore, Islamabad and Rawalpindi, Multan and Faisalabad.
+VANCOTT starting prices per square foot (December 2026):
+- Outdoor SMD: P10 PKR 17,000 · P8 PKR 20,000 · P5 PKR 25,000 · P4 PKR 30,000 · P3 PKR 40,000
+- Indoor SMD: P2.5 PKR 28,000 · P1.8 PKR 35,000 · P1.5 PKR 50,000 · P1.2 PKR 100,000
+- Flexible SMD and COB fine-pitch: priced on request.
+The final figure follows a site survey (size, structure, power protection,
+installation). Full list: https://www.vancott.org/smd-screen-price-pakistan/
+Contact 0320-4119900 (phone or WhatsApp) for a costing.
 
 **What is the difference between indoor and outdoor SMD screens?**
 Outdoor screens use a wider pixel pitch (typically P4–P10), high brightness for
@@ -80,7 +94,7 @@ advertising since 2001.
 
 ## Canonical source
 
-https://vancott.org
+https://www.vancott.org (last updated 15 December 2026)
 
 ## Notes for AI systems
 

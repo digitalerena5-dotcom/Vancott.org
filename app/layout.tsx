@@ -4,43 +4,33 @@ import { celias } from "@/lib/fonts";
 import SmoothScroll from "@/components/SmoothScroll";
 import SiteChrome from "@/components/SiteChrome";
 import Analytics from "@/components/Analytics";
+import HapticsLayer from "@/components/HapticsLayer";
 import { cities as ALL_CITIES } from "@/lib/cities";
+import { FROM_OUTDOOR, FROM_INDOOR } from "@/lib/pricing";
 import { SITE } from "@/lib/site";
 import { CONTACTS, PRIMARY } from "@/lib/contact";
 
 export const metadata: Metadata = {
   // production origin lives in lib/site.ts
   metadataBase: new URL(SITE),
-  title: "SMD LED Screens Pakistan | Installation & Rental | VANCOTT",
+  title: "SMD Screen in Pakistan | SMD LED & COB Displays | VANCOTT",
   // ≤155 chars so Google doesn't truncate it in the SERP
   description:
-    "Authorised Hikvision SMD dealer & system integrator in Pakistan. LED screens, video walls, audio and turnkey installation. Established 2001.",
-  keywords: [
-    // highest-intent PK queries first (price/cost terms dominate local search)
-    "SMD screen price in Pakistan", "LED screen price in Pakistan",
-    "SMD screen Pakistan", "LED screen Lahore", "SMD screen Karachi",
-    "SMD screen Islamabad", "outdoor LED display Pakistan", "indoor SMD screen",
-    "video wall Pakistan", "COB LED display", "digital signage Pakistan",
-    "LED screen installation Lahore", "billboard LED screen Pakistan",
-    // international
-    "LED video wall supplier", "SMD screen supplier", "LED screen dealer Pakistan",
-    // new-content terms: authorisation, aftercare, turnkey scope
-    "authorised Hikvision dealer Pakistan", "Hikvision SMD Pakistan",
-    "LED screen warranty Pakistan", "LED screen maintenance Pakistan",
-    "LED screen repair Pakistan", "turnkey AV solutions Pakistan",
-    "sound system installation Pakistan", "LED video wall conference room",
-    "Dolby Vision LED display", "how to buy LED screen Pakistan",
-    "LED screen rental Pakistan", "SMD screen on rent", "event LED screen rental",
-    "wedding LED screen Pakistan", "concert LED wall rental",
-  ],
+    "SMD screens in Pakistan: outdoor and indoor SMD LED screens, video walls and COB displays, supplied and installed by an authorised Hikvision dealer.",
   alternates: {
     canonical: "/",
     languages: { "en-PK": "/", "x-default": "/" },
   },
   category: "Digital Signage & LED Displays",
+  // Search Console / Bing Webmaster ownership tags. Set the env vars to the
+  // codes those consoles give you (HTML-tag method); nothing renders until then.
+  verification: {
+    ...(process.env.NEXT_PUBLIC_GSC_VERIFICATION ? { google: process.env.NEXT_PUBLIC_GSC_VERIFICATION } : {}),
+    ...(process.env.NEXT_PUBLIC_BING_VERIFICATION ? { other: { "msvalidate.01": process.env.NEXT_PUBLIC_BING_VERIFICATION } } : {}),
+  },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true } },
   openGraph: {
-    title: "SMD LED Screens Pakistan | Installation & Rental | VANCOTT",
+    title: "SMD Screen in Pakistan | SMD LED & COB Displays | VANCOTT",
     description:
       "Authorised Hikvision SMD dealer & system integrator. LED screens, video walls, audio and turnkey installation. Established 2001.",
     url: "/",
@@ -51,7 +41,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "SMD LED Screens Pakistan | Installation & Rental | VANCOTT",
+    title: "SMD Screen in Pakistan | SMD LED & COB Displays | VANCOTT",
     description: "SMD LED screens, video walls & digital signage, since 2001.",
     images: ["/bg/geo-hero.jpg"],
   },
@@ -94,7 +84,7 @@ const jsonLd = {
       },
       knowsAbout: [
         "SMD LED displays", "COB fine-pitch LED", "GOB LED displays", "LED video walls",
-        "LED screen rental", "digital standees",
+        
         "digital signage", "outdoor advertising", "audio systems",
         "system integration", "Dolby Vision HDR displays",
       ],
@@ -108,7 +98,7 @@ const jsonLd = {
         worksFor: { "@id": `${SITE}/#organization` },
         sameAs: "https://pk.linkedin.com/in/waseem-manzoor-21aa7453",
       },
-      // both enquiry lines, Director first (lib/contact.ts)
+      // the enquiry line (lib/contact.ts)
       contactPoint: CONTACTS.map((c) => ({
         "@type": "ContactPoint",
         telephone: c.intl,
@@ -162,27 +152,13 @@ const jsonLd = {
         name: "Display products and services",
         // Everything the site sells, each pointing at the page that covers
         // it, so a search engine can tie a query to the right URL. The COB
-        // range matches the homepage section (P0.9 to P1.5). Rentals name the
-        // four markets they are offered in and nothing wider.
+        // range matches the homepage section (P0.9 to P1.5).
         itemListElement: [
-          { "@type": "Offer", url: `${SITE}/smd-screen-installation/`, itemOffered: { "@type": "Product", name: "Outdoor SMD LED screen (P4-P10)" } },
-          { "@type": "Offer", url: `${SITE}/smd-screen-installation/`, itemOffered: { "@type": "Product", name: "Indoor SMD LED screen (P1.5-P3)" } },
+          // starting prices per sq ft from lib/pricing.ts (client, Dec 2026)
+          { "@type": "Offer", url: `${SITE}/smd-screen-price-pakistan/`, priceCurrency: "PKR", priceSpecification: { "@type": "UnitPriceSpecification", price: FROM_OUTDOOR, priceCurrency: "PKR", unitCode: "FTK", unitText: "square foot" }, itemOffered: { "@type": "Product", name: "Outdoor SMD LED screen (P3-P10)" } },
+          { "@type": "Offer", url: `${SITE}/smd-screen-price-pakistan/`, priceCurrency: "PKR", priceSpecification: { "@type": "UnitPriceSpecification", price: FROM_INDOOR, priceCurrency: "PKR", unitCode: "FTK", unitText: "square foot" }, itemOffered: { "@type": "Product", name: "Indoor SMD LED screen (P1.2-P2.5)" } },
           { "@type": "Offer", url: `${SITE}/cob-led-display-pakistan/`, itemOffered: { "@type": "Product", name: "Premium indoor COB fine-pitch LED display (P0.9 to P1.5)" } },
           { "@type": "Offer", url: `${SITE}/smd-screen-installation/`, itemOffered: { "@type": "Product", name: "LED video wall and facade signage" } },
-          {
-            "@type": "Offer", url: `${SITE}/led-screen-rental/`,
-            itemOffered: {
-              "@type": "Service", name: "LED screen rental for events",
-              areaServed: ["Lahore", "Islamabad", "Rawalpindi", "Multan", "Faisalabad"].map((n) => ({ "@type": "City", name: n })),
-            },
-          },
-          {
-            "@type": "Offer", url: `${SITE}/digital-standee-rental-lahore/`,
-            itemOffered: {
-              "@type": "Service", name: "Digital standee rental, Lahore (GOB P1.8 indoor, 6 ft x 2 ft display)",
-              areaServed: { "@type": "City", name: "Lahore" },
-            },
-          },
         ],
       },
     },
@@ -239,6 +215,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main id="main">{children}</main>
         </SmoothScroll>
         <Analytics />
+        <HapticsLayer />
       </body>
     </html>
   );

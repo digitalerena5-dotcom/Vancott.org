@@ -60,14 +60,13 @@ export default function Clients() {
             textWrap: "balance",
           }}
         >
-          {/* "box sellers", not "importers": our own FAQ says the equipment IS
-              imported, through proper channels. The contrast that is true is
-              with suppliers who ship a box and disappear. */}
-          The Army doesn&apos;t buy from box sellers
+          {/* Client direction (Oct 2026): "importers", restored. Note the FAQ
+              says the equipment is imported through proper channels. */}
+          The Army doesn&apos;t buy from importers
         </h2>
 
         <p className="mt-9 max-w-[54ch] text-lg font-light leading-relaxed text-white">
-          Neither does the Air Force, or the Pakistan Cricket Board. When a
+          Nor do the Air Force and the Pakistan Cricket Board. When a
           screen goes up somewhere that cannot afford it to fail, the questions
           asked are about traceability, structure and who answers the phone at
           midnight.

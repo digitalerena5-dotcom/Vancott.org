@@ -23,7 +23,8 @@ export default function Kinetic({ text, className = "", as = "h2" }: Props) {
           io.disconnect();
         }
       },
-      { threshold: 0.35 }
+      // same trigger line as every other reveal: the bottom 28% of the screen
+      { threshold: 0, rootMargin: "0px 0px -28% 0px" }
     );
     io.observe(el);
     return () => io.disconnect();

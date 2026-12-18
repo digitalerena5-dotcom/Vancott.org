@@ -91,7 +91,7 @@ const NOT_COVERED = [
 const FAQ: Array<{ q: string; a: string }> = [
   {
     q: "What does an LED screen actually cost?",
-    a: "We quote per project rather than from a price list, because two screens of the same size can differ several times over in cost. Price is driven by four things: pixel pitch (a finer pitch means far more LEDs per square metre and is the single biggest factor), total area, indoor versus outdoor build (outdoor needs IP-rated sealed cabinets, higher brightness and heat management), and the structure or civil work needed to mount it. Send us the wall size, the viewing distance and a photo of the location on 0320-4119900 (Director) or 0321-9458888 (CEO) and we will cost it against your actual site.",
+    a: "We quote per project rather than from a price list, because two screens of the same size can differ several times over in cost. Price is driven by four things: pixel pitch (a finer pitch means far more LEDs per square metre and is the single biggest factor), total area, indoor versus outdoor build (outdoor needs IP-rated sealed cabinets, higher brightness and heat management), and the structure or civil work needed to mount it. Send us the wall size, the viewing distance and a photo of the location on 0320-4119900 and we will cost it against your actual site.",
   },
   {
     q: "Why is one screen far more expensive than another of the same size?",

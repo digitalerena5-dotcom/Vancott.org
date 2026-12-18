@@ -9,11 +9,11 @@
 // actually ships on the static Apache host.
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://*.googletagmanager.com",
+  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://*.googletagmanager.com https://www.clarity.ms https://*.clarity.ms",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://www.googletagmanager.com https://*.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.g.doubleclick.net https://www.google.com https://*.google.com https://*.google.com.pk",
+  "img-src 'self' data: blob: https://www.googletagmanager.com https://*.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.g.doubleclick.net https://www.google.com https://*.google.com https://*.google.com.pk https://*.clarity.ms https://c.bing.com",
   "font-src 'self' data:",
-  "connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.googletagmanager.com https://*.googletagmanager.com https://*.g.doubleclick.net https://www.google.com https://*.google.com https://*.google.com.pk https://pagead2.googlesyndication.com",
+  "connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.googletagmanager.com https://*.googletagmanager.com https://*.g.doubleclick.net https://www.google.com https://*.google.com https://*.google.com.pk https://pagead2.googlesyndication.com https://*.clarity.ms https://c.bing.com https://www.googleadservices.com",
   "media-src 'self'",
   "worker-src 'self' blob:",
   "frame-src 'none'",
@@ -59,7 +59,14 @@ const securityHeaders = [
 const isExport = process.env.BUILD_TARGET === "static";
 
 const nextConfig = {
-  ...(isExport ? { output: "export", trailingSlash: true } : {}),
+  ...(isExport ? { output: "export" } : {}),
+  // Every page address ends in "/" on BOTH hosts. Canonicals, sitemap and
+  // internal links all use the slash form; without this, Vercel would 308 each
+  // of them to the no-slash version and Google would see conflicting URLs.
+  trailingSlash: true,
+  // `*.server.ts` files (the /api/lead backup endpoint) only exist in a
+  // server build (Vercel). The static export has no server and leaves them out.
+  ...(isExport ? {} : { pageExtensions: ["tsx", "ts", "jsx", "js", "server.ts"] }),
   reactStrictMode: true, // catches unsafe lifecycle patterns -> fewer runtime crashes
   poweredByHeader: false, // hide "X-Powered-By: Next.js" (version fingerprinting)
   compress: true,
@@ -70,6 +77,18 @@ const nextConfig = {
     // no optimizer server on Apache — source images are pre-compressed instead
     ...(isExport ? { unoptimized: true } : {}),
   },
+  // Rental + standee pages were removed in Dec 2026 (archived on D:, to return
+  // later). Their old addresses send visitors and Google to the SMD pages
+  // instead of an error page. Server builds only (Vercel); the static export
+  // gets the same rules from public/.htaccess.
+  ...(isExport ? {} : {
+    async redirects() {
+      return [
+        { source: "/led-screen-rental/:path*", destination: "/smd-screen-installation/", permanent: true },
+        { source: "/digital-standee-rental-lahore/:path*", destination: "/smd-screen-installation/", permanent: true },
+      ];
+    },
+  }),
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

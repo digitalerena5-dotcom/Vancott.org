@@ -12,7 +12,6 @@ import { products } from "@/lib/projects";
 import { SITE, OG_IMAGE } from "@/lib/site";
 import PhonePair from "@/components/PhonePair";
 import { WA_PRIMARY, PHONES_SENTENCE } from "@/lib/contact";
-import { rentalFor } from "@/lib/rental";
 import QuoteForm from "@/components/QuoteForm";
 
 export const dynamicParams = false;
@@ -21,8 +20,10 @@ export function generateStaticParams() {
   return cities.map((c) => ({ city: c.slug }));
 }
 
-export function generateMetadata({ params }: { params: { city: string } }): Metadata {
-  const city = getCity(params.city);
+// Next.js 15+: route params arrive as a Promise
+export async function generateMetadata({ params }: { params: Promise<{ city: string }> }): Promise<Metadata> {
+  const { city: slug } = await params;
+  const city = getCity(slug);
   if (!city) return {};
   // ≤60 chars, keyword-led
   const title = `LED Screens ${city.name} | SMD Displays & Video Walls`;
@@ -43,12 +44,12 @@ export function generateMetadata({ params }: { params: { city: string } }): Meta
   };
 }
 
-export default function CityPage({ params }: { params: { city: string } }) {
-  const city = getCity(params.city);
+export default async function CityPage({ params }: { params: Promise<{ city: string }> }) {
+  const { city: slug } = await params;
+  const city = getCity(slug);
   if (!city) notFound();
 
   const installs = projectsIn(city.name);
-  const rental = rentalFor(city.slug);
   const url = `${SITE}/led-screens/${city.slug}/`;
 
   const faqs = [
@@ -229,14 +230,6 @@ export default function CityPage({ params }: { params: { city: string } }) {
           <Link href="/buying-guide/" className="text-blue-300 underline underline-offset-4 hover:text-blue-200">
             Eight things to check before you pay
           </Link>
-          {rental && (
-            <>
-              {" · "}
-              <Link href={`/led-screen-rental/${rental.city.slug}/`} className="text-blue-300 underline underline-offset-4 hover:text-blue-200">
-                Renting a screen in {rental.city.name}?
-              </Link>
-            </>
-          )}
         </p>
       </section>
 

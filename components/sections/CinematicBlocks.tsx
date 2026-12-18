@@ -124,7 +124,7 @@ export function CtaBand({
         </h2>
         {note && <p className="cb-cta__note">{note}</p>}
         <div className="cb-cta__row">
-          {/* both enquiry lines, equal weight, Director first (lib/contact.ts) */}
+          {/* the enquiry line (lib/contact.ts) */}
           <PhonePair />
           <a className="cb-btn cb-btn--solid" href={WA_PRIMARY} target="_blank" rel="noopener">
             WhatsApp us

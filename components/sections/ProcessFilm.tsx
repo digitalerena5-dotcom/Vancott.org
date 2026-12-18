@@ -399,6 +399,7 @@ export default function ProcessFilm({ as = "h2" }: { as?: "h1" | "h2" }) {
                 <button
                   key={stop.p}
                   onClick={() => select(i)}
+                  data-haptic="select"
                   className="hud pf-stop"
                   style={{ fontSize: "0.72rem", letterSpacing: "0.1em" }}
                   aria-pressed={active}
@@ -441,12 +442,12 @@ export default function ProcessFilm({ as = "h2" }: { as?: "h1" | "h2" }) {
       </div>
 
       <div className="relative z-10 mx-auto mt-5 w-full max-w-6xl">
-        {/* both enquiry lines, Director first (lib/contact.ts) */}
+        {/* the enquiry line (lib/contact.ts) */}
         <p className="hud inline-flex flex-wrap items-center gap-x-5 gap-y-2" style={{ color: "#fff" }}>
           Tell us the wall <span aria-hidden>&rarr;</span>
           {CONTACTS.map((c) => (
             <a key={c.wa} href={c.tel} className="transition-opacity duration-300 hover:opacity-70">
-              {c.role} {c.display}
+              {c.display}
             </a>
           ))}
         </p>

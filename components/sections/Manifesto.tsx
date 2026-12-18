@@ -1,10 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-gsap.registerPlugin(ScrollTrigger);
 
 // One sentence per line, no full stops (client direction). The break replaces
 // the punctuation: each statement starts on its own line rather than running
@@ -43,76 +39,50 @@ export default function Manifesto() {
   const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    // TOUCH: the reveal is driven directly from the scroll position, read
-    // fresh on every frame. No ScrollTrigger, no cached measurements, no
-    // media-query gate: nothing that can be stale or switched off on a phone.
-    // Same motion as the desktop tween below (fade 0.06 -> 1, rise 18px,
-    // word after word, eased out), over the same stretch of scroll.
-    if (window.matchMedia("(pointer: coarse)").matches) {
-      const section = sectionRef.current!;
-      const words = Array.from(section.querySelectorAll<HTMLElement>(".mword"));
-      const STAGGER = 0.085, DUR = 0.5;
-      const total = DUR + STAGGER * (words.length - 1);
-      let raf = 0;
-      let last = -1;
-      const draw = () => {
-        raf = 0;
-        const r = section.getBoundingClientRect();
-        const vh = window.innerHeight;
-        // starts when the section's top reaches 72% down the screen,
-        // ends when its bottom reaches 55%
-        const p = Math.max(0, Math.min(1, (vh * 0.72 - r.top) / Math.max(1, r.height + vh * 0.17)));
-        if (p === last) return;
-        last = p;
-        section.classList.toggle("mani--live", p > 0 && p < 1);
-        const time = p * total;
-        for (let i = 0; i < words.length; i++) {
-          const x = Math.max(0, Math.min(1, (time - i * STAGGER) / DUR));
-          const e = 1 - (1 - x) * (1 - x);
-          words[i].style.opacity = String(0.06 + 0.94 * e);
-          words[i].style.transform = e >= 1 ? "none" : `translate3d(0,${(18 * (1 - e)).toFixed(2)}px,0)`;
-        }
-      };
-      const onScroll = () => { if (!raf) raf = requestAnimationFrame(draw); };
-      draw();
-      window.addEventListener("scroll", onScroll, { passive: true });
-      window.addEventListener("resize", onScroll);
-      return () => {
-        window.removeEventListener("scroll", onScroll);
-        window.removeEventListener("resize", onScroll);
-        if (raf) cancelAnimationFrame(raf);
-      };
-    }
-
-    const mm = gsap.matchMedia();
-    mm.add("all", () => {
-      // words rise + resolve rather than just fading, reads as a reveal
-      gsap.fromTo(
-        sectionRef.current!.querySelectorAll(".mword"),
-        // PERF: no filter here. Scrubbing blur() on 26 text nodes forces a
-        // re-rasterise every scroll frame and was a major jitter source. The
-        // rise + fade reads the same and stays on the compositor.
-        { opacity: 0.06, y: 18 },
-        {
-          opacity: 1,
-          y: 0,
-          stagger: 0.085, // slower cadence, let the line land
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top 72%",
-            end: "bottom 55%",
-            scrub: true,
-            // While the section is being scrolled, each word gets its own GPU
-            // layer (.mani--live in globals.css), so the fade and rise are
-            // compositor work and the text is not repainted every frame.
-            // Dropped again the moment the section leaves.
-            onToggle: (self) => sectionRef.current?.classList.toggle("mani--live", self.isActive),
-          },
-        }
-      );
-    });
-    return () => mm.revert();
+    // REVEAL, one rule on every device (client direction, Oct 2026): each word
+    // lights according to where IT is on the screen. It begins to fade in as
+    // it crosses into the bottom 30% of the screen (70% down) and is fully lit
+    // by 62% down. The reader's eye is on the line arriving, not on the bottom
+    // edge. Previously the whole section shared one progress value spread over
+    // its full height, so the last lines only resolved near the bottom chin.
+    // Read fresh every frame, no cached measurements: nothing can go stale on
+    // a phone when the address bar resizes the screen.
+    const section = sectionRef.current!;
+    const words = Array.from(section.querySelectorAll<HTMLElement>(".mword"));
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
+    const START = 0.70, END = 0.62;
+    let raf = 0;
+    const draw = () => {
+      raf = 0;
+      const vh = window.innerHeight;
+      const sr = section.getBoundingClientRect();
+      // only work while the section is anywhere near the screen
+      const live = sr.top < vh && sr.bottom > 0;
+      section.classList.toggle("mani--live", live);
+      if (!live) return;
+      // FADE ONLY, no rise (client direction): the words used to start 18px
+      // low and lift into place, so unlit lines sat lower than lit ones and
+      // the spacing looked uneven mid-scroll. Now every word stays exactly on
+      // its line; only its brightness changes.
+      for (const w of words) {
+        const top = w.getBoundingClientRect().top;
+        const x = Math.max(0, Math.min(1, (vh * START - top) / (vh * (START - END))));
+        const e = 1 - (1 - x) * (1 - x);
+        w.style.opacity = String(0.06 + 0.94 * e);
+      }
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(draw); };
+    draw();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    // Lenis (desktop smooth scroll) moves the page through window.scrollTo,
+    // so the native scroll event above still fires on every frame.
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
   }, []);
 
   return (
@@ -121,7 +91,10 @@ export default function Manifesto() {
     // and the type stays above both. See LAYER ORDER in globals.css.
     <section
       ref={sectionRef}
-      className="relative flex min-h-screen flex-col justify-center overflow-hidden px-6 py-[18vh] md:px-12 lg:px-20"
+      /* PHONES: sized to its text with 8vh above and below (was a forced
+         full screen plus 18vh each end: ~140px of dead space top and bottom).
+         DESKTOP keeps a full-screen statement with 12vh padding. */
+      className="relative flex flex-col justify-center overflow-hidden px-6 py-[8vh] md:min-h-screen md:px-12 md:py-[12vh] lg:px-20"
     >
       {/* deep black/navy bed, kills the light-blue wash */}
       <div

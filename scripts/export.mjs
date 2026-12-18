@@ -22,3 +22,33 @@ execFileSync(process.execPath, [nextBin, "build"], {
 for (const internal of ["out/tech", "out/tech-lab"]) {
   rmSync(internal, { recursive: true, force: true });
 }
+
+// NEXT.JS 16 PREFETCH FILES. The export writes route-data files as nested
+// folders (`__next.smd-screen-installation/$d$city/__PAGE__.txt`), but the
+// browser requests them under ONE flat name
+// (`__next.smd-screen-installation.$d$city.__PAGE__.txt`). On a plain file
+// host that is a 404 for every prefetch. Write a flat-named copy of each.
+import { readdirSync, statSync, copyFileSync, existsSync } from "node:fs";
+import { join } from "node:path";
+let flattened = 0;
+const flatten = (dir) => {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (!statSync(p).isDirectory()) continue;
+    if (name.startsWith("__next.")) {
+      const walk = (d, parts) => {
+        for (const n of readdirSync(d)) {
+          const q = join(d, n);
+          if (statSync(q).isDirectory()) walk(q, [...parts, n]);
+          else {
+            const flat = join(dir, [...parts, n].join("."));
+            if (!existsSync(flat)) { copyFileSync(q, flat); flattened++; }
+          }
+        }
+      };
+      walk(p, [name]);
+    } else flatten(p);
+  }
+};
+flatten("out");
+console.log(`flattened ${flattened} Next.js prefetch files`);

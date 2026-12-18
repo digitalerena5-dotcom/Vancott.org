@@ -10,6 +10,7 @@
 //
 // Nothing is stored, sent or tracked beyond the existing whatsapp_click event.
 import { useState } from "react";
+import { haptic } from "@/lib/haptics";
 import { MessageCircle } from "lucide-react";
 import { waLink, CONTACTS } from "@/lib/contact";
 // EVERY city we publish a page for, priority markets first. This list must
@@ -22,8 +23,6 @@ const NEEDS = [
   "Indoor SMD screen",
   "Video wall",
   "COB fine-pitch",
-  "Screen on rent (event)",
-  "Digital standee on rent",
   "Not sure yet",
 ];
 const WHEN = ["As soon as possible", "Within 1-3 months", "Later this year", "Still planning"];
@@ -58,6 +57,7 @@ export default function QuoteForm({
     e.preventDefault();
     if (missing) {
       setTouched(true); // inline errors, no alert, no silent no-op
+      haptic("error");
       return;
     }
     const lines = [
@@ -72,13 +72,18 @@ export default function QuoteForm({
     // Count it. This is a button, not a link, so the site-wide click tracker
     // in Analytics.tsx never sees it; without this the form's leads would be
     // invisible in GA4. No personal data is sent, only what was asked for.
-    const g = (window as Window & { gtag?: (...a: unknown[]) => void }).gtag;
-    if (typeof g === "function") {
-      const p = { city: form.city, need: form.need, page_path: location.pathname, placement: "quote_form" };
-      g("event", "quote_form_submit", p);
-      // Google's standard lead event, the one number to watch (see Analytics.tsx)
-      g("event", "generate_lead", { ...p, method: "quote_form" });
-    }
+    const w = window as Window & {
+      gtag?: (...a: unknown[]) => void;
+      vcLead?: (method: string, detail?: Record<string, unknown>) => void;
+    };
+    const p = { city: form.city, need: form.need, page_path: location.pathname, placement: "quote_form" };
+    if (typeof w.gtag === "function") w.gtag("event", "quote_form_submit", p);
+    // through the shared lead handler (Analytics.tsx), so the form's leads get
+    // generate_lead, the Ads conversion and the server-side backup log, the
+    // same as a call or WhatsApp tap
+    if (typeof w.vcLead === "function") w.vcLead("quote_form", { city: form.city, need: form.need, placement: "quote_form" });
+    else if (typeof w.gtag === "function") w.gtag("event", "generate_lead", { ...p, method: "quote_form" });
+    haptic("confirm");
     window.open(waLink(lines.join("\n")), "_blank", "noopener");
   };
 
@@ -158,14 +163,14 @@ export default function QuoteForm({
       </div>
 
       <div className="qf__actions">
-        <button type="submit" className="qf__send" data-hover>
+        <button type="submit" className="qf__send" data-hover data-haptic="none">
           <MessageCircle size={17} strokeWidth={1.75} aria-hidden />
           Send on WhatsApp
         </button>
-        {/* both lines, equal weight, Director first */}
+        {/* the enquiry line (lib/contact.ts) */}
         {CONTACTS.map((c) => (
           <a key={c.wa} href={c.tel} className="qf__call" data-hover>
-            {c.role} {c.display}
+            {c.display}
           </a>
         ))}
       </div>

@@ -1,17 +1,19 @@
 // CONTACT — the one place the enquiry lines live.
 //
-// Two lines, given EQUAL weight everywhere they appear, in this order
-// (client direction): the Director first, then the CEO. Change the order or a
-// number here and every button, form, dock and structured-data block follows.
+// ONE enquiry number across the whole site, shown WITHOUT a role label
+// (client direction, Dec 2026): 0320-4119900. Every button, form, dock, FAQ
+// answer and structured-data block reads CONTACTS, which now holds that line
+// only.
 //
-// Single-destination actions (the quote form, the dock's WhatsApp, a lone
-// "Book a survey" button) go to PRIMARY, the first line.
+// The CEO's line (CEO_LINE) appears in ONE place: the Contact section at the
+// foot of the homepage (components/sections/Contact.tsx). Do not add it back
+// to CONTACTS.
 //
 // WhatsApp chats open with a pre-filled message naming the page the visitor
 // was on, so every lead arrives with its source attached.
 
 export type ContactLine = {
-  role: "Director" | "CEO";
+  role: string;      // internal only; not printed next to the main number
   display: string;   // as printed on the page
   tel: string;       // tel: href
   intl: string;      // schema.org / international format
@@ -19,9 +21,12 @@ export type ContactLine = {
 };
 
 export const CONTACTS: readonly ContactLine[] = [
-  { role: "Director", display: "0320-4119900", tel: "tel:+923204119900", intl: "+92-320-4119900", wa: "923204119900" },
-  { role: "CEO",      display: "0321-9458888", tel: "tel:+923219458888", intl: "+92-321-9458888", wa: "923219458888" },
+  { role: "Enquiries", display: "0320-4119900", tel: "tel:+923204119900", intl: "+92-320-4119900", wa: "923204119900" },
 ];
+
+/** Contact section only (see note above). */
+export const CEO_LINE: ContactLine =
+  { role: "CEO", display: "0321-9458888", tel: "tel:+923219458888", intl: "+92-321-9458888", wa: "923219458888" };
 
 export const PRIMARY = CONTACTS[0];
 
@@ -31,8 +36,8 @@ export const PHONE_TEL = PRIMARY.tel;
 export const WA_NUMBER = PRIMARY.wa;
 export const WA_NUMBERS = CONTACTS.map((c) => c.wa);
 
-/** "0320-4119900 (Director) or 0321-9458888 (CEO)", for running copy. */
-export const PHONES_SENTENCE = CONTACTS.map((c) => `${c.display} (${c.role})`).join(" or ");
+/** "0320-4119900", for running copy (FAQ answers, page text). */
+export const PHONES_SENTENCE = PRIMARY.display;
 
 export function waMessage(): string {
   const page = document.title.split("|")[0].trim();
@@ -46,17 +51,19 @@ export const waLink = (text?: string, number: string = PRIMARY.wa) =>
 /** Plain WhatsApp link to the primary line, for server-rendered anchors. */
 export const WA_PRIMARY = waLink();
 
-type Gtag = (...args: unknown[]) => void;
+type VcLead = (method: string, detail?: Record<string, unknown>) => void;
 
 /** For buttons that open WhatsApp from script (not an <a>), which the
- *  delegated link tracker in Analytics.tsx cannot see. */
-export function openWhatsApp() {
+ *  delegated link tracker in Analytics.tsx cannot see. Goes through the same
+ *  window.vcLead as every link, so it gets the beacon backup too. */
+export function openWhatsApp(placement?: unknown) {
   const href = waLink(waMessage());
-  const g = (window as Window & { gtag?: Gtag }).gtag;
-  if (typeof g === "function") {
-    const p = { number: PRIMARY.wa, page_path: location.pathname, placement: "button" };
-    g("event", "whatsapp_click", p);
-    g("event", "generate_lead", { ...p, method: "whatsapp" });
+  const lead = (window as Window & { vcLead?: VcLead }).vcLead;
+  try {
+    // used directly as onClick={openWhatsApp}, so `placement` may be the click event
+    lead?.("whatsapp", { number: PRIMARY.wa, placement: typeof placement === "string" ? placement : "button" });
+  } catch {
+    /* tracking must never stop the chat opening */
   }
   window.open(href, "_blank", "noopener");
 }

@@ -163,7 +163,9 @@ const ExpandableGallery: React.FC<ExpandableGalleryProps> = ({
           role="dialog"
           aria-modal="true"
           aria-label={`VANCOTT install ${selectedIndex + 1} of ${images.length}`}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-4 motion-reduce:transition-none"
+          /* z-[150]: above the top bar (82) and the left contact tab (84),
+             which sat on top of the Previous arrow */
+          className="fixed inset-0 z-[150] flex items-center justify-center bg-black/95 p-4 motion-reduce:transition-none"
           style={{ opacity: shown ? 1 : 0, transition: "opacity 220ms ease" }}
           onClick={closeImage}
         >
@@ -181,6 +183,7 @@ const ExpandableGallery: React.FC<ExpandableGalleryProps> = ({
             <button
               className="absolute left-4 z-10 text-white/80 outline-none transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-[#60A5C2]"
               onClick={goToPrev}
+              data-haptic="select"
               aria-label="Previous image"
             >
               <svg className="h-10 w-10" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
@@ -213,6 +216,7 @@ const ExpandableGallery: React.FC<ExpandableGalleryProps> = ({
             <button
               className="absolute right-4 z-10 text-white/80 outline-none transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-[#60A5C2]"
               onClick={goToNext}
+              data-haptic="select"
               aria-label="Next image"
             >
               <svg className="h-10 w-10" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>

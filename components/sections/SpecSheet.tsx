@@ -88,7 +88,7 @@ export default function SpecSheet() {
         (entries) => {
           for (const e of entries) if (e.isIntersecting) { fire(); io.unobserve(plate); }
         },
-        { threshold: 0.2, rootMargin: "0px 0px -8% 0px" }
+        { threshold: 0, rootMargin: "0px 0px -28% 0px" }
       );
       io.observe(plate);
       ios.push(io);

@@ -1,6 +1,5 @@
 /node_modules
 /.next
-/out
 next-env.d.ts
 *.tsbuildinfo
 
@@ -9,4 +8,3 @@ next-env.d.ts
 .env*.local
 .env.production
 .serve/
-

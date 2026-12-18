@@ -11,11 +11,73 @@ import { products } from "@/lib/projects";
 // per-product render character: dot cell size (implies pitch), curved surface for
 // the flexible line, glow for the COB flagship
 const RENDER = [
-  { cell: 16, curve: false, glow: false, cob: false }, // Outdoor SMD, coarse
-  { cell: 10, curve: false, glow: false, cob: false }, // Indoor SMD, medium
-  { cell: 13, curve: true,  glow: false, cob: false }, // Flexible SMD, curved
-  { cell: 15, curve: false, glow: true,  cob: true },  // COB, macro: 3 sub-pixel stripes under resin
+  { cell: 28, curve: false, glow: false, cob: false, outdoor: true },  // Outdoor SMD: real 3535 packages, macro
+  { cell: 10, curve: false, glow: false, cob: false, outdoor: false }, // Indoor SMD, medium
+  { cell: 13, curve: true,  glow: false, cob: false, outdoor: false }, // Flexible SMD, curved
+  { cell: 15, curve: false, glow: true,  cob: true,  outdoor: false }, // COB, macro: 3 sub-pixel stripes under resin
 ];
+
+// OUTDOOR SMD, drawn as the real part (client direction): an outdoor P-series
+// module is a black face carrying SMD3535 lamps, each a 3.5mm matte-black
+// epoxy package with the red, green and blue chips under a clear lens, and a
+// row of black sun-shade ribs above each line of lamps to keep daylight off
+// them. The package and rib are painted once into sprites; each frame only
+// stamps them and adds the light, so it costs no more than the old dots.
+type Sprites = { base: HTMLCanvasElement; glow: HTMLCanvasElement; cell: number; dpr: number };
+function makeOutdoorSprites(cell: number, dpr: number): Sprites {
+  const mk = (w: number, h: number) => {
+    const c = document.createElement("canvas");
+    c.width = Math.ceil(w * dpr); c.height = Math.ceil(h * dpr);
+    const x = c.getContext("2d")!; x.scale(dpr, dpr);
+    return [c, x] as const;
+  };
+  const C = cell;
+  // --- base: one cell of module face, rib, package, lens, chips (unlit) ---
+  const [base, b] = mk(C, C);
+  b.fillStyle = "#040507"; b.fillRect(0, 0, C, C);                 // module face
+  const pk = C * 0.5, px = (C - pk) / 2, py = C * 0.34;              // 3535 package
+  const r = pk * 0.12;
+  const body = b.createLinearGradient(px, py, px + pk, py + pk);
+  body.addColorStop(0, "#1b1d22"); body.addColorStop(0.5, "#0d0e11"); body.addColorStop(1, "#08090b");
+  b.fillStyle = body;
+  b.beginPath(); b.roundRect(px, py, pk, pk, r); b.fill();
+  b.strokeStyle = "rgba(255,255,255,0.07)"; b.lineWidth = 0.6;      // machined edge catching light
+  b.beginPath(); b.roundRect(px + 0.3, py + 0.3, pk - 0.6, pk - 0.6, r); b.stroke();
+  const lx = C / 2, ly = py + pk / 2, lr = pk * 0.36;               // clear lens
+  const lens = b.createRadialGradient(lx - lr * 0.3, ly - lr * 0.3, lr * 0.1, lx, ly, lr);
+  lens.addColorStop(0, "#2a2e36"); lens.addColorStop(1, "#111318");
+  b.fillStyle = lens; b.beginPath(); b.arc(lx, ly, lr, 0, Math.PI * 2); b.fill();
+  const chip = lr * 0.32;                                           // R G B dies in a row
+  [["#7a1f22", -1], ["#1f6a35", 0], ["#22348a", 1]].forEach(([col, k]) => {
+    b.fillStyle = col as string;
+    b.fillRect(lx + (k as number) * chip * 1.25 - chip / 2, ly - chip / 2, chip, chip);
+  });
+  b.fillStyle = "rgba(255,255,255,0.35)";                           // lens specular
+  b.beginPath(); b.ellipse(lx - lr * 0.38, ly - lr * 0.42, lr * 0.28, lr * 0.13, -0.6, 0, Math.PI * 2); b.fill();
+  // sun-shade rib above the lamp row, with its shadow falling onto the package
+  const rib = C * 0.2;
+  const rg = b.createLinearGradient(0, 0, 0, rib);
+  rg.addColorStop(0, "#15171c"); rg.addColorStop(1, "#060709");
+  b.fillStyle = rg; b.fillRect(0, 0, C, rib);
+  b.fillStyle = "rgba(255,255,255,0.06)"; b.fillRect(0, 0, C, 0.7);  // lit top lip
+  const sh = b.createLinearGradient(0, rib, 0, rib + C * 0.22);
+  sh.addColorStop(0, "rgba(0,0,0,0.75)"); sh.addColorStop(1, "rgba(0,0,0,0)");
+  b.fillStyle = sh; b.fillRect(0, rib, C, C * 0.22);
+  // --- glow: what one lit lamp adds (drawn additively, scaled by brightness) ---
+  const G = C * 2;
+  const [glow, g] = mk(G, G);
+  const gx = G / 2, gy = G / 2;
+  const bloom = g.createRadialGradient(gx, gy, 0, gx, gy, G / 2);
+  // tight bloom: light stays around the lens so the black package, its edge
+  // and the chips stay crisp (a wide soft bloom read as blur)
+  bloom.addColorStop(0, "rgba(150,185,255,0.42)"); bloom.addColorStop(0.12, "rgba(70,120,255,0.2)");
+  bloom.addColorStop(0.32, "rgba(30,77,255,0.05)"); bloom.addColorStop(1, "rgba(30,77,255,0)");
+  g.fillStyle = bloom; g.fillRect(0, 0, G, G);
+  const core = g.createRadialGradient(gx, gy, 0, gx, gy, lr);
+  core.addColorStop(0, "rgba(245,250,255,0.95)"); core.addColorStop(0.5, "rgba(190,212,255,0.7)"); core.addColorStop(0.92, "rgba(110,150,255,0.15)"); core.addColorStop(1, "rgba(110,150,255,0)");
+  g.fillStyle = core; g.beginPath(); g.arc(gx, gy, lr, 0, Math.PI * 2); g.fill();
+  return { base, glow, cell: C, dpr };
+}
 
 export default function SpecDeck() {
   const [active, setActive] = useState(0);
@@ -29,7 +91,9 @@ export default function SpecDeck() {
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const wide = window.matchMedia("(min-width: 768px)").matches;
     let raf = 0;
+    let outdoorSprites: Sprites | null = null;
 
     const noise = (x: number, y: number) => {
       const n = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
@@ -41,16 +105,56 @@ export default function SpecDeck() {
       if (!c) return;
       const ctx = c.getContext("2d");
       if (!ctx) return;
+      const p = RENDER[i];
+      // SHARPNESS: the outdoor card is a macro of real parts, so it draws at
+      // the screen's FULL pixel density (up to 3x on phones). Capped at 1.5x
+      // it was half resolution on a phone and stretched up: visibly soft.
+      // The three dot fields keep the 1.5x cap; they are tiny squares.
+      const pr = p.outdoor ? Math.min(window.devicePixelRatio || 1, 3) : dpr;
       const W = Math.max(1, Math.floor(c.clientWidth));
       const H = Math.max(1, Math.floor(c.clientHeight));
-      if (c.width !== Math.floor(W * dpr) || c.height !== Math.floor(H * dpr)) {
-        c.width = Math.floor(W * dpr);
-        c.height = Math.floor(H * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (c.width !== Math.floor(W * pr) || c.height !== Math.floor(H * pr)) {
+        c.width = Math.floor(W * pr);
+        c.height = Math.floor(H * pr);
+        ctx.setTransform(pr, 0, 0, pr, 0, 0);
       }
-      const p = RENDER[i];
       const isActive = i === activeRef.current;
-      const cell = p.cell;
+      // DETAIL ON DESKTOP. A phone draws the 28px lamp at 3x, so the lens, RGB
+      // dies and sun-shade rib all read. A desktop screen is 1x to 1.5x, where
+      // the same 28px collapses to a dot. From 768px up the outdoor lamp is
+      // sized off the panel HEIGHT instead (about 9 rows, like a phone shows),
+      // which is fixed at 60vh, so hovering between panels never re-sizes it.
+      const cell = p.outdoor && wide
+        ? Math.round(Math.min(84, Math.max(p.cell, H / 9)))
+        : p.cell;
+      if (p.outdoor) {
+        if (!outdoorSprites || outdoorSprites.cell !== cell || outdoorSprites.dpr !== pr)
+          outdoorSprites = makeOutdoorSprites(cell, pr);
+        ctx.imageSmoothingQuality = "high";
+        const sp = outdoorSprites;
+        const cols = Math.ceil(W / cell) + 1, rows = Math.ceil(H / cell) + 1;
+        const scanX = isActive ? ((t * 0.0004) % 1.6) - 0.3 : -99;
+        const base = isActive ? 0.55 : 0.22;
+        ctx.globalCompositeOperation = "source-over";
+        ctx.globalAlpha = 1;
+        for (let gy = 0; gy < rows; gy++)
+          for (let gx = 0; gx < cols; gx++) ctx.drawImage(sp.base, gx * cell, gy * cell, cell, cell);
+        ctx.globalCompositeOperation = "lighter";
+        const lensY = cell * 0.34 + cell * 0.25;   // centre of the lens inside its cell
+        for (let gy = 0; gy < rows; gy++) {
+          for (let gx = 0; gx < cols; gx++) {
+            const d = Math.abs(gx / cols - scanX);
+            const scan = d < 0.14 ? (1 - d / 0.14) * 0.5 : 0;
+            const lit = Math.min(1, base * (0.8 + noise(gx, gy) * 0.2) + scan);
+            if (lit < 0.05) continue;
+            ctx.globalAlpha = lit;
+            ctx.drawImage(sp.glow, gx * cell + cell / 2 - cell, gy * cell + lensY - cell, cell * 2, cell * 2);
+          }
+        }
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = "source-over";
+        return;
+      }
       const cols = Math.ceil(W / cell) + 1;
       const rows = Math.ceil(H / cell) + 2;
       const dot = cell * 0.62;
@@ -148,7 +252,7 @@ export default function SpecDeck() {
     <section id="products" className="relative w-full overflow-hidden px-6 py-[11vh] md:px-12">
       {/* wave-light backdrop, dimmed so the panels read on top */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
-        <Image src="/bg/waves.jpg" alt="" role="presentation" fill sizes="100vw" className="object-cover" />
+        <Image src="/bg/four-ways.jpg" alt="" role="presentation" fill sizes="100vw" className="object-cover" />
         <div className="absolute inset-0" style={{ background: "rgba(3,3,10,0.62)" }} />
       </div>
 
@@ -175,6 +279,7 @@ export default function SpecDeck() {
                 onClick={() => setActive(i)}
                 tabIndex={0}
                 role="button"
+                data-haptic="select"
                 aria-pressed={isActive}
                 aria-label={p.name}
                 className={`group relative cursor-pointer overflow-hidden rounded-xl border transition-[flex,min-height,border-color] duration-500 ease-out focus:outline-none ${

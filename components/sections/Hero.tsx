@@ -13,26 +13,42 @@ export default function Hero() {
   return (
     <section
       id="top"
-      className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-6 text-center"
+      /* PHONES (client direction): the hero no longer fills the whole screen.
+         Its ~415px block sat in 100svh with ~200px of empty space above and
+         below it. It now sizes to its content: the top padding clears the
+         64px bar plus breathing room, the bottom clears the scroll cue.
+         DESKTOP keeps the full-screen statement. */
+      className="relative flex min-h-[78svh] flex-col items-center justify-center overflow-hidden px-6 pb-24 pt-28 text-center md:min-h-[100svh] md:pb-16 md:pt-16"
     >
       {/* whiter + a soft dark halo so it stays legible over the bright part of
-          the shader (it was barely visible in --blue-400). */}
+          the shader (it was barely visible in --blue-400).
+          PHONES: two deliberate lines broken at the full stop. Left to wrap on
+          its own it broke mid-phrase and the two lines were visibly uneven. */}
       <p
-        className="hud mb-10 md:mb-8"
+        className="hud mb-8 md:mb-8"
         style={{ color: "rgba(255,255,255,0.94)", textShadow: "0 1px 16px rgba(3,3,10,0.55)" }}
       >
-        <Scramble text="OUTDOOR ADVERTISING SINCE 2001. NOW EVERY WALL IS A SIGNAL" />
+        <span className="block md:inline">
+          <Scramble text="OUTDOOR ADVERTISING SINCE 2001." />
+        </span>{" "}
+        <span className="mt-2 block md:mt-0 md:inline">
+          <Scramble text="NOW EVERY WALL IS A SIGNAL" />
+        </span>
       </p>
 
       {/* clamp min lowered 3rem -> 2.5rem so the longest line ("LED SCREENS,")
           still fits a 320px device. 8.5vw only drops below 3rem under ~350px,
           so rendering at 375px and up is byte-identical to before. */}
-      <h1 className="h-display mx-auto" style={{ fontSize: "clamp(2.5rem,8.5vw,8.5rem)", lineHeight: 0.98, maxWidth: "13ch", textWrap: "balance" }}>
+      {/* H1 leads with "SMD & LED screens" (client-approved, Nov 2026): SMD is
+          the term Pakistani buyers actually search. The first line is longer
+          than before, so the size cap and measure were adjusted to keep three
+          lines on desktop. */}
+      <h1 className="h-display mx-auto" style={{ fontSize: "clamp(2.3rem,7.4vw,7.4rem)", lineHeight: 1.05, maxWidth: "17ch", textWrap: "balance" }}>
         {/* The {" "} between lines are for the text, not the layout: .hero-line
             is display:block, so they add no visual space, but without them the
             H1 reads "LED screens,engineeredfor Pakistan". */}
         <span className="hero-line">
-          <span style={{ animationDelay: "0.05s" }}>LED screens,</span>
+          <span style={{ animationDelay: "0.05s" }}>SMD &amp; LED screens,</span>
         </span>{" "}
         <span className="hero-line">
           <span className="shimmer-text" style={{ animationDelay: "0.18s" }}>
@@ -44,7 +60,11 @@ export default function Hero() {
         </span>
       </h1>
 
-      <p className="mt-9 flex flex-wrap items-baseline justify-center gap-x-2 gap-y-1 text-sm font-light text-white/70 md:text-base">
+      {/* PHONES: three fixed lines, the cycling word alone in the middle.
+          Inline, each new word changed the line's width, the sentence re-wrapped
+          every 2.1s and the whole block jumped. On its own line the word can
+          change width without moving anything else. */}
+      <p className="mt-8 flex flex-col items-center gap-y-1.5 text-[0.95rem] font-light leading-relaxed text-white/75 md:mt-9 md:flex-row md:flex-wrap md:items-baseline md:justify-center md:gap-x-2 md:text-base md:text-white/70">
         {/* CLAIM GUARDRAIL: VANCOTT does not manufacture screens. We are an
             authorised Hikvision dealer and System Integrator; we specify,
             supply, install and support. Never write "we build" or "in-house"
@@ -57,7 +77,7 @@ export default function Hero() {
         <span>across Pakistan.</span>
       </p>
 
-      <div className="mt-11 flex flex-wrap items-center justify-center gap-4">
+      <div className="mt-10 flex flex-wrap md:mt-11 items-center justify-center gap-4">
         <InteractiveHoverButton
           text="See the work"
           className="w-52"

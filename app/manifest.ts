@@ -17,3 +17,6 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
   };
 }
+
+// static export (Next.js 16 requires this to be explicit)
+export const dynamic = "force-static";

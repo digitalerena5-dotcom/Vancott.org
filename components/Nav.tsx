@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { createPortal } from "react-dom";
 import vmark from "../public/brand/v-mark.png";
 import type Lenis from "lenis";
 
@@ -21,19 +22,51 @@ const LINKS = [
   { label: "Pixel pitch", href: "#pitch" },
   { label: "Price guide", href: "/smd-screen-price-pakistan/" },
   { label: "Installation", href: "/smd-screen-installation/" },
-  { label: "Rentals", href: "/led-screen-rental/" },
-  { label: "Digital standee", href: "/digital-standee-rental-lahore/" },
   { label: "FAQ", href: "/faq/" },
   { label: "Buying guide", href: "/buying-guide/" },
   { label: "Warranty", href: "/warranty-support/" },
   { label: "Contact", href: "#contact" },
 ];
+// a hairline separates the homepage sections above from the separate pages below
+const GROUP_BREAK = LINKS.findIndex((l) => !l.href.startsWith("#"));
 
 export default function Nav() {
   const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);
   const lastY = useRef(0);
+  const openRef = useRef(false);
+  const menuWrap = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLElement>(null);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  openRef.current = open;
   const router = useRouter();
+
+  // While the menu is open the page behind it is frozen. Otherwise a phone's
+  // address bar resizing or a stray drag fired a scroll, the bar hid itself and
+  // took the menu with it: the "tapped it and nothing showed" bug.
+  useEffect(() => {
+    if (!open) return;
+    const l = (window as Window & { __lenis?: Lenis }).__lenis;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    l?.stop();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    // a tap anywhere outside closes it. The old full-screen scrim could not do
+    // this: the bar's backdrop-filter traps fixed children inside the bar.
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as Node;
+      if (!menuWrap.current?.contains(t) && !menuRef.current?.contains(t)) setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onDown, true);
+    return () => {
+      document.body.style.overflow = prev;
+      l?.start();
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onDown, true);
+    };
+  }, [open]);
 
   // the moment the menu opens, fetch every page it links to, so the tap that
   // follows has nothing left to wait for
@@ -46,6 +79,10 @@ export default function Nav() {
     lastY.current = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
+      if (openRef.current) {
+        lastY.current = y;
+        return;
+      }
       const goingDown = y > lastY.current;
       // hide when scrolling down past the hero; show on any upward scroll / top
       if (y < 80) setHidden(false);
@@ -105,6 +142,7 @@ export default function Nav() {
   };
 
   return (
+    <>
     <header className={`nav ${hidden ? "nav--hidden" : ""}`}>
       {/* left: logo */}
       <a href="/" onClick={toHomeTop} className="flex items-center" aria-label="VANCOTT, home">
@@ -125,12 +163,13 @@ export default function Nav() {
         </span>
       </a>
 
-      {/* right: menu */}
-      <div className="relative">
+      {/* right: menu. Three bare lines, no box (client direction). */}
+      <div className="relative" ref={menuWrap}>
         <button
           onClick={() => setOpen((v) => !v)}
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
+          aria-controls="site-menu"
           data-hover
           className="nav__icon"
         >
@@ -138,23 +177,42 @@ export default function Nav() {
           <span className={`nav__bar ${open ? "nav__bar--m" : ""}`} />
           <span className={`nav__bar ${open ? "nav__bar--b" : ""}`} />
         </button>
+      </div>
+    </header>
 
-        <div className={`nav__menu ${open ? "nav__menu--open" : ""}`}>
+    {/* The panel is portalled to <body>, out of the bar. The bar is itself
+        frosted, and a frosted panel inside a frosted bar is a nested
+        backdrop-filter: iOS Safari paints the inner one as nothing, which is
+        both the "menu opens empty" bug and why the glass never showed.
+        data-lenis-prevent: on a short phone the list scrolls by itself. */}
+    {mounted &&
+      createPortal(
+        <nav
+          id="site-menu"
+          ref={menuRef}
+          aria-label="Site"
+          className={`nav__menu ${open ? "nav__menu--open" : ""}`}
+        >
+          {/* the shell holds the lit glass rim; this inner list is what scrolls */}
+          <div className="nav__list" data-lenis-prevent>
           {LINKS.map((l, i) => (
             <button
               key={l.href}
               onClick={() => go(l.href)}
-              className="nav__link"
-              style={{ transitionDelay: open ? `${i * 45 + 60}ms` : "0ms" }}
+              tabIndex={open ? 0 : -1}
+              className={`nav__link ${l.href === "#contact" ? "nav__link--cta" : ""} ${
+                i === GROUP_BREAK || l.href === "#contact" ? "nav__link--rule" : ""
+              }`}
+              style={{ transitionDelay: open ? `${i * 28 + 40}ms` : "0ms" }}
               data-hover
             >
               {l.label}
             </button>
           ))}
-        </div>
-      </div>
-
-      {open && <button className="nav__scrim" aria-hidden onClick={() => setOpen(false)} tabIndex={-1} />}
-    </header>
+          </div>
+        </nav>,
+        document.body
+      )}
+    </>
   );
 }

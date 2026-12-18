@@ -69,7 +69,7 @@ export default function KineticHeading({
           if (e.isIntersecting) { show(); io.disconnect(); window.clearTimeout(t); }
         }
       },
-      { threshold: 0.15, rootMargin: "0px 0px -6% 0px" }
+      { threshold: 0, rootMargin: "0px 0px -28% 0px" }
     );
     io.observe(el);
     return () => { io.disconnect(); window.clearTimeout(t); };

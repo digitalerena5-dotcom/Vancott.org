@@ -30,11 +30,6 @@ export const metadata: Metadata = {
   title: "SMD Screen Installation Pakistan | LED Display Supply",
   description:
     "SMD LED screen supply and installation across Pakistan. Site survey, pitch specification, structure and after-sales support since 2001.",
-  keywords: [
-    "SMD screen installation Pakistan", "SMD screen price in Pakistan", "LED screen installation",
-    "LED display supplier Pakistan", "outdoor LED screen Pakistan", "video wall installation",
-    "digital billboard Pakistan", "LED screen cost Pakistan", "SMD screen company Pakistan",
-  ],
   alternates: { canonical: URL },
   openGraph: {
     title: "SMD Screen Installation Pakistan | LED Display Supply",

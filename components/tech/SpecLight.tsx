@@ -13,6 +13,7 @@
 // FRAMING (do not soften): maxima across the range, not one cabinet. Pitch and
 // depth read "as fine as" / "from" because smaller is better.
 
+import type React from "react";
 import { useEffect, useRef } from "react";
 import ParallaxHeader from "@/components/ui/parallax-header";
 import BoldStats from "@/components/ui/stats-bold";
@@ -34,7 +35,7 @@ const IconCloud = () => (<svg viewBox="0 0 24 24" {...I}><path d="M7 18a4 4 0 0 
 const IconSeam = () => (<svg viewBox="0 0 24 24" {...I}><rect x="3" y="7" width="8" height="10" /><rect x="13" y="7" width="8" height="10" /><line x1="12" y1="4" x2="12" y2="20" strokeDasharray="2 2" opacity=".55" /></svg>);
 const IconFormats = () => (<svg viewBox="0 0 24 24" {...I}><path d="M4 8c4 3 12 3 16 0v8c-4 3-12 3-16 0z" /></svg>);
 
-type Spec = { qual?: string; value: string; unit?: string; label: string; blurb: string; Icon: () => JSX.Element };
+type Spec = { qual?: string; value: string; unit?: string; label: string; blurb: string; Icon: () => React.JSX.Element };
 
 const LEAD: Spec[] = [
   { qual: "as fine as", value: "P1.25", label: "Pixel pitch", blurb: "Fine-pitch COB for the closest viewing distances", Icon: IconPitch },

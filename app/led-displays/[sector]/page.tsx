@@ -21,8 +21,10 @@ export function generateStaticParams() {
   return sectors.map((s) => ({ sector: s.slug }));
 }
 
-export function generateMetadata({ params }: { params: { sector: string } }): Metadata {
-  const s = getSector(params.sector);
+// Next.js 15+: route params arrive as a Promise
+export async function generateMetadata({ params }: { params: Promise<{ sector: string }> }): Promise<Metadata> {
+  const { sector: slug } = await params;
+  const s = getSector(slug);
   if (!s) return {};
   const title = `${s.name} LED Displays Pakistan | VANCOTT`;
   const description = `${s.name} LED screens and video walls in Pakistan, pixel pitch, brightness and placement guidance, supplied and installed by VANCOTT since 2001.`;
@@ -39,8 +41,9 @@ export function generateMetadata({ params }: { params: { sector: string } }): Me
   };
 }
 
-export default function SectorPage({ params }: { params: { sector: string } }) {
-  const s = getSector(params.sector);
+export default async function SectorPage({ params }: { params: Promise<{ sector: string }> }) {
+  const { sector: slug } = await params;
+  const s = getSector(slug);
   if (!s) notFound();
 
   const url = `${SITE}/led-displays/${s.slug}/`;
@@ -186,10 +189,6 @@ export default function SectorPage({ params }: { params: { sector: string } }) {
           Comparing suppliers?{" "}
           <Link href="/buying-guide/" className="text-blue-300 underline underline-offset-4 hover:text-blue-200">
             Eight things to check before you pay
-          </Link>
-          {" · "}
-          <Link href="/led-screen-rental/" className="text-blue-300 underline underline-offset-4 hover:text-blue-200">
-            Renting for an event?
           </Link>
         </p>
       </section>

@@ -1,5 +1,4 @@
-// SMD SCREEN INSTALLATION — per city. The commercial, high-value counterpart
-// to the rental city pages.
+// SMD SCREEN INSTALLATION — per city. The commercial, high-value city pages.
 //
 // PRICE INTENT WITHOUT PRICES: each page answers "SMD screen price in {city}"
 // through cost factors and a survey CTA. No rate is published anywhere.
@@ -11,7 +10,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { installCities, getInstallCity, installIntent, COST_FACTORS, PRICING_MODEL, INSTALL_PROCESS, INSTALL_PRODUCTS } from "@/lib/install";
+import { pkr, FROM_OUTDOOR, FROM_INDOOR, PRICES_AS_OF } from "@/lib/pricing";
+import { installCities, getInstallCity, COST_FACTORS, PRICING_MODEL, INSTALL_PROCESS, INSTALL_PRODUCTS } from "@/lib/install";
 import KineticHeading from "@/components/ui/kinetic-heading";
 import LedField from "@/components/ui/led-field";
 import { StatBand, Bento, SpecList, CtaBand } from "@/components/sections/CinematicBlocks";
@@ -22,7 +22,6 @@ import { cityRobots } from "@/lib/cities";
 import QuoteForm from "@/components/QuoteForm";
 import PhonePair from "@/components/PhonePair";
 import { PRIMARY, WA_PRIMARY, PHONES_SENTENCE } from "@/lib/contact";
-import { rentalFor } from "@/lib/rental";
 import ScrollBurnText from "@/components/ui/scroll-burn-text";
 
 
@@ -30,17 +29,18 @@ export function generateStaticParams() {
   return installCities.map((i) => ({ city: i.city.slug }));
 }
 
-export function generateMetadata({ params }: { params: { city: string } }): Metadata {
-  const i = getInstallCity(params.city);
+// Next.js 15+: route params arrive as a Promise
+export async function generateMetadata({ params }: { params: Promise<{ city: string }> }): Promise<Metadata> {
+  const { city: slug } = await params;
+  const i = getInstallCity(slug);
   if (!i) return {};
   const n = i.city.name;
   const url = `${SITE}/smd-screen-installation/${i.city.slug}/`;
-  const title = `SMD Screen Installation ${n} | LED Displays`;
+  const title = `SMD Screen in ${n} | Price & Installation`;
   // ≤155c including the longest city name
   const description = `SMD LED screen supply and installation in ${n}. Site survey, pitch specification, structure and after-sales support. Call ${PRIMARY.display}.`;
   return {
     title, description,
-    keywords: installIntent(n),
     alternates: { canonical: url },
     robots: cityRobots(n),
     openGraph: { title, description, url, type: "website", locale: "en_PK", images: [OG_IMAGE] },
@@ -48,16 +48,16 @@ export function generateMetadata({ params }: { params: { city: string } }): Meta
   };
 }
 
-export default function InstallCityPage({ params }: { params: { city: string } }) {
-  const rec = getInstallCity(params.city);
+export default async function InstallCityPage({ params }: { params: Promise<{ city: string }> }) {
+  const { city: slug } = await params;
+  const rec = getInstallCity(slug);
   if (!rec) notFound();
   const { city, demand } = rec;
   const n = city.name;
-  const rental = rentalFor(city.slug);
   const url = `${SITE}/smd-screen-installation/${city.slug}/`;
 
   const faq = [
-    { q: `How much does an SMD screen cost in ${n}?`, a: `There is no flat rate, and a price quoted before seeing the site is a number designed to win a phone call. Cost follows pixel pitch, total area, indoor or outdoor construction, the structure carrying the screen and the power protection around it. Send the wall size and viewing distance on ${PHONES_SENTENCE} and we quote against your actual site in ${n}.` },
+    { q: `How much does an SMD screen cost in ${n}?`, a: `SMD screens in ${n} start from ${pkr(FROM_OUTDOOR)} per square foot for outdoor P10 and ${pkr(FROM_INDOOR)} per square foot for indoor P2.5 (VANCOTT, ${PRICES_AS_OF}); finer pitches cost more. The final figure follows pixel pitch, total area, the structure carrying the screen and the power protection around it. Send the wall size and viewing distance on ${PHONES_SENTENCE} and we quote against your actual site in ${n}.` },
     { q: `How do you quote, per square foot or per project?`, a: `Both, depending on the tier. Mid-range installations in ${n} are quoted per square foot of screen, with structure, power protection and commissioning itemised separately so two quotations can be compared properly. High-end installations are quoted as a single price for the whole solution, because at that level the screen is the smaller part of the engineering. Travel, access and any steel or civil work are shown up front rather than appearing later.` },
     { q: `Do you survey sites in ${n}?`, a: `Yes. A survey is what makes a quotation comparable between suppliers, it fixes the pitch, the brightness, the structure and the power path in writing. Without one, two quotations are not describing the same screen.` },
     { q: `What pixel pitch is right for my site in ${n}?`, a: `Pitch follows viewing distance. A wall read from across a road needs a far coarser pitch than a screen people stand three metres from, and fine pitch on a distant screen is money spent on detail nobody can resolve.` },
@@ -129,16 +129,16 @@ export default function InstallCityPage({ params }: { params: { city: string } }
           section is the templated rhythm. The headings carry the sections. */}
       <Bento heading="Every kind of wall" items={INSTALL_PRODUCTS} />
 
-      {/* price intent, answered without a rate */}
+      {/* price intent: starting prices (lib/pricing.ts), then the factors */}
       <section className="ins-cost">
         <LedField variant="cell" count={14} seed={61} />
         <KineticHeading as="h2" className="cb-h2" text="What an SMD screen" accent={`costs in ${n}`} />
         <Reveal delay={200}>
           <p className="rc-lede ins-cost__lede">
-            We quote against the site rather than publishing a rate, because the
-            same size of wall can differ several times over in price. Mid-range
-            work is priced per square foot; high-end installations are priced as a
-            whole solution. These are the factors that move either figure.
+            SMD screens in {n} start from {pkr(FROM_OUTDOOR)} per square foot outdoors (P10) and{" "}
+            {pkr(FROM_INDOOR)} per square foot indoors (P2.5).{" "}
+            <Link href="/smd-screen-price-pakistan/">See the full price list for every pitch</Link>. The figure for
+            your wall follows a site survey; these are the factors that move it.
           </p>
         </Reveal>
         <dl className="cb-list ins-cost__list">
@@ -208,15 +208,6 @@ export default function InstallCityPage({ params }: { params: { city: string } }
         <Reveal>
           <p className="cb-kicker">Also in {n}</p>
           <p className="ins-cross">
-            {/* rentals run in four markets only (lib/rental.ts); no link where
-                there is no rental page */}
-            {rental && (
-              <>
-                Running an event instead?{" "}
-                <Link href={`/led-screen-rental/${rental.city.slug}/`}>Screens on rent in {rental.city.name}</Link>
-                {" · "}
-              </>
-            )}
             <Link href={`/led-screens/${city.slug}/`}>LED screens in {n}</Link>
           </p>
           <p className="cb-kicker ins-other__k">Installation across Pakistan</p>

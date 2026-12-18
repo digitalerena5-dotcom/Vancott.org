@@ -42,7 +42,7 @@ export default function PageFX() {
           {
             autoAlpha: 1,
             ease: "power3.out",
-            scrollTrigger: { trigger: sec, start: "top 94%", end: "top 48%", scrub: 0.4 },
+            scrollTrigger: { trigger: sec, start: "top 78%", end: "top 40%", scrub: 0.4 },
           }
         );
       });

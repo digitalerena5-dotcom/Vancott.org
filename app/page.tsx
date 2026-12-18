@@ -5,6 +5,7 @@
 // JS did not move (209kB -> 210kB), but the deferred mount made GSAP
 // ScrollTrigger measure pin positions against a layout that had not settled,
 // which produced snapping/stalling on scroll. No benefit, real regression.
+import FilmIntro from "@/components/sections/FilmIntro";
 import Hero from "@/components/sections/Hero";
 import ScreenReveal from "@/components/sections/ScreenReveal";
 import Manifesto from "@/components/sections/Manifesto";
@@ -16,8 +17,6 @@ import ProcessFilm from "@/components/sections/ProcessFilm";
 import SpecDeck from "@/components/sections/SpecDeck";
 import CobSeries from "@/components/sections/CobSeries";
 import Turnkey from "@/components/sections/Turnkey";
-import RentalBand from "@/components/sections/RentalBand";
-import StandeeBand from "@/components/sections/StandeeBand";
 import Sectors from "@/components/sections/Sectors";
 import Clients from "@/components/sections/Clients";
 import About from "@/components/sections/About";
@@ -83,6 +82,8 @@ export default function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(homeLd) }} />
+      {/* the pixel film, scroll-driven, straight after the intro */}
+      <FilmIntro />
       <Hero />
       <ScreenReveal />
       <Manifesto />
@@ -99,9 +100,6 @@ export default function Home() {
       {/* The step-by-step installation sequence (ScrollBurnText) used to sit
           here. It now lives on the installation city pages, where a reader
           who wants the process in detail actually is (client direction). */}
-      <RentalBand />
-      {/* one mention of the digital standee, leading to its own page */}
-      <StandeeBand />
       <Sectors />
       <BuyingGuideCTA />
       <About />
